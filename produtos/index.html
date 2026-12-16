@@ -85,6 +85,17 @@
       .card.soon { opacity: .75; }
       .card.soon .price { color: var(--ink-soft); }
 
+      /* ---------- faixa de e-books (rola para o lado) ---------- */
+      .rail {
+        display: flex; gap: 14px;
+        overflow-x: auto; scroll-snap-type: x mandatory;
+        margin: 0 -20px; padding: 2px 20px 12px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .rail::-webkit-scrollbar { display: none; }
+      .rail .card { flex: 0 0 85%; scroll-snap-align: start; margin-bottom: 0; }
+
       /* ---------- cartão SIANI ---------- */
       .card.siani { background: var(--navy); border-color: var(--navy-deep); color: #f7f3ec; }
       .card.siani h3 { color: #fff; }
@@ -142,6 +153,7 @@
       <!-- ===================== E-BOOKS ===================== -->
       <h2 class="sec-title">📚 Nossos e-books</h2>
 
+      <div class="rail">
       <article class="card">
         <span class="emoji">🧊</span>
         <h3>Congelados da Semana</h3>
@@ -165,6 +177,7 @@
         <p class="price">R$ 27,90 <small>· pagamento único</small></p>
         <a class="btn" href="https://pay.kiwify.com.br/LkEBdUt">Quero esse</a>
       </article>
+      </div>
 
       <!-- ===================== MÉTODO SIANI ===================== -->
       <h2 class="sec-title">Método SIANI</h2>
