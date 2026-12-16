@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Produtos da Referência Saudável: e-books de receitas práticas do nutricionista Leonel Machado (CRN10-13769) e o Método SIANI." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 84'%3E%3Cpath d='M6 22a54 54 0 0 0 108 0z' fill='%232E7D32'/%3E%3Cpath d='M14 22a46 46 0 0 0 92 0z' fill='%23A8E6A1'/%3E%3Cpath d='M21 22a39 39 0 0 0 78 0z' fill='%23E94F4F'/%3E%3C/svg%3E" />
+    <title>Referência Saudável — Produtos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --cream: #f7f3ec;
+        --red: #e94f4f;
+        --red-dark: #d63d3d;
+        --green-dark: #2e7d32;
+        --green-light: #a8e6a1;
+        --ink: #1a1a1a;
+        --ink-soft: #5a564d;
+        --card: #fffdf8;
+        --line: #e7dfcf;
+        --navy: #0b2c4d;
+        --navy-deep: #071e36;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+        background: var(--cream);
+        color: var(--ink);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 430px; margin: 0 auto; padding: 36px 20px 44px; }
+
+      /* ---------- topo ---------- */
+      .topo { text-align: center; }
+      .logo { width: 118px; height: auto; display: block; margin: 0 auto 4px; }
+      .topo h1 {
+        font-family: "Caveat", cursive;
+        font-size: 46px; line-height: 1.05; font-weight: 700;
+        margin: 2px 0 2px; color: var(--green-dark);
+      }
+      .topo h1 .mel { color: var(--red); }
+      .handle { font-weight: 600; color: var(--ink-soft); font-size: 15px; margin: 0; }
+      .tagline { font-size: 17px; font-weight: 600; margin: 14px 0 4px; }
+      .credit { font-size: 13.5px; color: var(--ink-soft); margin: 0; }
+
+      /* ---------- seções ---------- */
+      .sec-title {
+        font-family: "Caveat", cursive;
+        font-size: 30px; font-weight: 700; color: var(--ink);
+        margin: 34px 0 14px; text-align: left;
+      }
+
+      /* ---------- cartões ---------- */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 22px 20px 20px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 10px rgba(26, 26, 26, .05);
+        position: relative;
+      }
+      .card .emoji { font-size: 34px; line-height: 1; display: block; margin-bottom: 8px; }
+      .card h3 { font-size: 20px; font-weight: 800; margin: 0 0 6px; }
+      .card p { font-size: 14.5px; color: var(--ink-soft); margin: 0 0 14px; }
+      .price { font-size: 22px; font-weight: 800; color: var(--green-dark); margin: 0 0 14px; }
+      .price small { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+      .btn {
+        display: block; text-align: center; text-decoration: none;
+        background: var(--red); color: #fff;
+        font-size: 17px; font-weight: 700;
+        padding: 15px 18px; border-radius: 14px;
+      }
+      .btn:active { background: var(--red-dark); }
+      .badge {
+        position: absolute; top: 16px; right: 16px;
+        background: var(--green-light); color: var(--green-dark);
+        font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+        padding: 5px 10px; border-radius: 999px;
+      }
+      .card.soon { opacity: .75; }
+      .card.soon .price { color: var(--ink-soft); }
+
+      /* ---------- cartão SIANI ---------- */
+      .card.siani { background: var(--navy); border-color: var(--navy-deep); color: #f7f3ec; }
+      .card.siani h3 { color: #fff; }
+      .card.siani p { color: #c8d6e4; }
+      .card.siani .price { color: #fff; }
+      .card.siani .price small { color: #c8d6e4; }
+      .card.siani .btn { background: #f7f3ec; color: var(--navy); }
+      .card.siani .btn:active { background: #e7dfcf; }
+      .siani-tag {
+        display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .06em;
+        text-transform: uppercase; color: #9fc2e8; margin-bottom: 8px;
+      }
+
+      /* ---------- rodapé ---------- */
+      footer { text-align: center; margin-top: 36px; }
+      .social { display: flex; gap: 12px; justify-content: center; margin-bottom: 18px; }
+      .social a {
+        display: inline-flex; align-items: center; gap: 8px;
+        text-decoration: none; color: var(--ink); font-weight: 700; font-size: 14.5px;
+        background: var(--card); border: 1px solid var(--line);
+        padding: 11px 18px; border-radius: 999px;
+      }
+      .social svg { width: 19px; height: 19px; flex: none; }
+      .made { font-size: 13px; color: var(--ink-soft); margin: 0; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ===================== TOPO ===================== -->
+      <header class="topo">
+        <!-- Melancia em cunha com carinha -->
+        <svg class="logo" viewBox="0 0 120 84" role="img" aria-label="Fatia de melancia sorrindo">
+          <path d="M6 22a54 54 0 0 0 108 0z" fill="#2E7D32"/>
+          <path d="M13 22a47 47 0 0 0 94 0z" fill="#A8E6A1"/>
+          <path d="M19 22a41 41 0 0 0 82 0z" fill="#F7F3EC"/>
+          <path d="M24 22a36 36 0 0 0 72 0z" fill="#E94F4F"/>
+          <!-- carinha -->
+          <circle cx="48" cy="38" r="3.2" fill="#1A1A1A"/>
+          <circle cx="72" cy="38" r="3.2" fill="#1A1A1A"/>
+          <path d="M52 46q8 7 16 0" fill="none" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="40" cy="46" r="4" fill="#F2A0A0" opacity=".8"/>
+          <circle cx="80" cy="46" r="4" fill="#F2A0A0" opacity=".8"/>
+          <!-- sementinhas -->
+          <ellipse cx="38" cy="56" rx="2.2" ry="3.2" fill="#1A1A1A" transform="rotate(-18 38 56)"/>
+          <ellipse cx="60" cy="62" rx="2.2" ry="3.2" fill="#1A1A1A"/>
+          <ellipse cx="82" cy="56" rx="2.2" ry="3.2" fill="#1A1A1A" transform="rotate(18 82 56)"/>
+        </svg>
+        <h1>Referência <span class="mel">Saudável</span></h1>
+        <p class="handle">@referenciasaudavel.nutri</p>
+        <p class="tagline">Alimentação saudável sem complicação 🍉</p>
+        <p class="credit">Por Leonel Machado · Nutricionista (CRN10-13769)</p>
+      </header>
+
+      <!-- ===================== E-BOOKS ===================== -->
+      <h2 class="sec-title">📚 Nossos e-books</h2>
+
+      <article class="card">
+        <span class="emoji">🧊</span>
+        <h3>Congelados da Semana</h3>
+        <p>Cozinhe 1x no domingo e coma bem a semana toda · 12 receitas pra congelar</p>
+        <p class="price">R$ 27,90 <small>· pagamento único</small></p>
+        <a class="btn" href="https://pay.kiwify.com.br/DbPhszx">Quero esse</a>
+      </article>
+
+      <article class="card soon">
+        <span class="badge">Em breve</span>
+        <span class="emoji">🍗</span>
+        <h3>Air Fryer Proteica</h3>
+        <p>Receitas proteicas práticas na air fryer, pra variar o cardápio sem sair da dieta.</p>
+        <p class="price">Em produção…</p>
+      </article>
+
+      <!-- ===================== MÉTODO SIANI ===================== -->
+      <h2 class="sec-title">Método SIANI</h2>
+
+      <article class="card siani">
+        <span class="siani-tag">Acompanhamento online</span>
+        <h3>Método SIANI</h3>
+        <p>Acompanhamento nutricional online com o Leonel — estratégia, sem restrição extrema.</p>
+        <p class="price">R$ 250 <small>· pagamento único</small></p>
+        <a class="btn" href="https://pay.kiwify.com.br/oQ6Aq8f">Quero conhecer</a>
+      </article>
+
+      <!-- ===================== RODAPÉ ===================== -->
+      <footer>
+        <nav class="social">
+          <a href="https://www.instagram.com/referenciasaudavel.nutri" aria-label="Instagram da Referência Saudável">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#E94F4F" stroke-width="2" stroke-linecap="round">
+              <rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/>
+              <circle cx="12" cy="12" r="4.4"/>
+              <circle cx="17.6" cy="6.4" r="1.15" fill="#E94F4F" stroke="none"/>
+            </svg>
+            Instagram
+          </a>
+          <a href="https://www.tiktok.com/@referenciasaudavel.nutri" aria-label="TikTok da Referência Saudável">
+            <svg viewBox="0 0 24 24" fill="#1A1A1A" aria-hidden="true">
+              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+            </svg>
+            TikTok
+          </a>
+        </nav>
+        <p class="made">Feito com 🍉 pela Referência Saudável</p>
+      </footer>
+
+    </main>
+  </body>
+</html>
