@@ -109,6 +109,46 @@
         text-transform: uppercase; color: #9fc2e8; margin-bottom: 8px;
       }
 
+      /* ---------- calculadora de IMC ---------- */
+      .imc-intro { font-size: 14.5px; color: var(--ink-soft); margin: 0 0 14px; }
+      .imc-campos { display: flex; gap: 12px; margin-bottom: 12px; }
+      .imc-campos label {
+        flex: 1; display: block;
+        font-size: 13px; font-weight: 700; color: var(--ink);
+      }
+      .imc-campos input {
+        width: 100%; margin-top: 6px;
+        font-family: inherit; font-size: 16px; font-weight: 600; color: var(--ink);
+        background: #fff; border: 1px solid var(--line); border-radius: 12px;
+        padding: 12px 12px;
+      }
+      .imc-campos input:focus { outline: 2px solid var(--green-light); border-color: var(--green-dark); }
+      .imc-erro { font-size: 14px; font-weight: 600; color: var(--red-dark); margin: 0 0 12px; }
+      .imc-btn { width: 100%; border: none; cursor: pointer; font-family: inherit; }
+      .imc-resultado {
+        margin-top: 18px; padding-top: 16px;
+        border-top: 1px dashed var(--line);
+      }
+      .imc-numero { font-size: 17px; margin: 0 0 10px; }
+      .imc-numero strong { font-size: 26px; font-weight: 800; color: var(--ink); }
+      .imc-faixa {
+        display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: .03em;
+        padding: 6px 12px; border-radius: 999px; margin: 0 0 10px;
+      }
+      .fx-abaixo { background: #fdf0d5; color: #8a6d00; }
+      .fx-saudavel { background: var(--green-light); color: var(--green-dark); }
+      .fx-sobrepeso { background: #fdeeda; color: #b25f00; }
+      .fx-obesidade { background: #fde3e3; color: var(--red-dark); }
+      .imc-orientacao { font-size: 14.5px; color: var(--ink-soft); margin: 0 0 12px; }
+      .imc-aviso { font-size: 12.5px; color: var(--ink-soft); margin: 0; font-style: italic; }
+      .imc-lead {
+        margin-top: 18px; padding-top: 16px;
+        border-top: 1px dashed var(--line);
+      }
+      .imc-lead p { font-size: 14.5px; color: var(--ink-soft); margin: 0 0 12px; }
+      .btn-zap { background: #25d366; color: #07351b; }
+      .btn-zap:active { background: #1eb856; }
+
       /* ---------- rodapé ---------- */
       footer { text-align: center; margin-top: 36px; }
       .social { display: flex; gap: 12px; justify-content: center; margin-bottom: 18px; }
@@ -164,6 +204,37 @@
         <p class="tagline">Alimentação saudável sem complicação 🍉</p>
         <p class="credit">Por Leonel Machado · Nutricionista (CRN10-13769)</p>
       </header>
+
+      <!-- ===================== CALCULADORA DE IMC ===================== -->
+      <h2 class="sec-title">🧮 Calculadora de IMC gratuita</h2>
+
+      <section class="card">
+        <p class="imc-intro">Descubra o seu Índice de Massa Corporal em segundos — é grátis e não precisa de cadastro.</p>
+        <form id="imcForm" novalidate>
+          <div class="imc-campos">
+            <label>Peso (kg)
+              <input id="imcPeso" type="text" inputmode="decimal" placeholder="Ex.: 72,5" autocomplete="off" />
+            </label>
+            <label>Altura (cm ou m)
+              <input id="imcAltura" type="text" inputmode="decimal" placeholder="Ex.: 170 ou 1,70" autocomplete="off" />
+            </label>
+          </div>
+          <p class="imc-erro" id="imcErro" hidden></p>
+          <button type="submit" class="btn imc-btn">Calcular</button>
+        </form>
+
+        <div class="imc-resultado" id="imcResultado" hidden>
+          <p class="imc-numero">Seu IMC: <strong id="imcNumero"></strong></p>
+          <span class="imc-faixa" id="imcFaixa"></span>
+          <p class="imc-orientacao" id="imcOrientacao"></p>
+          <p class="imc-aviso">O IMC é uma referência inicial de triagem — não é um diagnóstico. Quem avalia de verdade é o profissional que te acompanha.</p>
+        </div>
+
+        <div class="imc-lead">
+          <p>Quer receber no WhatsApp o que o seu resultado significa na prática + um mini e-book grátis de receitas proteicas?</p>
+          <a class="btn btn-zap" href="https://wa.me/554888723772?text=IMC">Receber no WhatsApp</a>
+        </div>
+      </section>
 
       <!-- ===================== E-BOOKS ===================== -->
       <h2 class="sec-title">📚 Nossos e-books</h2>
@@ -279,6 +350,75 @@
         });
 
         tShow = setTimeout(mostrar, 8000); // primeiro aviso ~8 s após abrir
+      })();
+    </script>
+
+    <!-- ============ CALCULADORA DE IMC (100% no navegador) ============ -->
+    <script>
+      (function () {
+        var form = document.getElementById("imcForm");
+        var erro = document.getElementById("imcErro");
+        var resultado = document.getElementById("imcResultado");
+        var numero = document.getElementById("imcNumero");
+        var faixa = document.getElementById("imcFaixa");
+        var orientacao = document.getElementById("imcOrientacao");
+
+        function parseNumero(v) {
+          if (!v) return NaN;
+          return parseFloat(String(v).replace(/\s/g, "").replace(",", "."));
+        }
+        function mostrarErro(msg) {
+          erro.textContent = msg;
+          erro.hidden = false;
+          resultado.hidden = true;
+        }
+
+        var faixas = [
+          { max: 18.5, nome: "Abaixo do peso", classe: "fx-abaixo",
+            texto: "Estar abaixo do peso também merece atenção: vale investigar, com um profissional, como andam a sua alimentação e a sua massa muscular." },
+          { max: 25, nome: "Peso saudável", classe: "fx-saudavel",
+            texto: "Você está na faixa considerada saudável para a maioria dos adultos. O foco agora é manter: proteína adequada, movimento no dia a dia e sono em dia." },
+          { max: 30, nome: "Sobrepeso", classe: "fx-sobrepeso",
+            texto: "É um sinal de atenção, sem desespero: ajustes pequenos e consistentes na alimentação e na rotina costumam fazer diferença — nada de restrição extrema." },
+          { max: Infinity, nome: "Obesidade", classe: "fx-obesidade",
+            texto: "Esse resultado pede acompanhamento de perto e sem julgamento: com estratégia e constância, dá pra cuidar da sua saúde passo a passo." }
+        ];
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var peso = parseNumero(document.getElementById("imcPeso").value);
+          var alturaBruta = parseNumero(document.getElementById("imcAltura").value);
+
+          if (isNaN(peso) || isNaN(alturaBruta)) {
+            mostrarErro("Preencha o peso e a altura pra eu calcular pra você. 🙂");
+            return;
+          }
+          // altura menor que 3 = metros; senão, centímetros
+          var altura = alturaBruta < 3 ? alturaBruta : alturaBruta / 100;
+
+          if (peso < 20 || peso > 400) {
+            mostrarErro("Hmm, esse peso parece fora do esperado — confere se digitou em quilos (ex.: 72,5).");
+            return;
+          }
+          if (altura < 0.8 || altura > 2.5) {
+            mostrarErro("Hmm, essa altura parece fora do esperado — pode digitar em centímetros (170) ou em metros (1,70).");
+            return;
+          }
+
+          var imc = peso / (altura * altura);
+          var f = faixas[0];
+          for (var i = 0; i < faixas.length; i++) {
+            if (imc < faixas[i].max) { f = faixas[i]; break; }
+          }
+
+          erro.hidden = true;
+          numero.textContent = imc.toFixed(1).replace(".", ",");
+          faixa.textContent = f.nome;
+          faixa.className = "imc-faixa " + f.classe;
+          orientacao.textContent = f.texto;
+          resultado.hidden = false;
+          resultado.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
       })();
     </script>
   </body>
