@@ -120,6 +120,26 @@
       }
       .social svg { width: 19px; height: 19px; flex: none; }
       .made { font-size: 13px; color: var(--ink-soft); margin: 0; }
+
+      /* ---------- avisos esporádicos (destaques verdadeiros) ---------- */
+      .aviso {
+        position: fixed; left: 16px; bottom: 16px; z-index: 50;
+        display: block; max-width: min(320px, calc(100vw - 32px));
+        background: var(--card); color: var(--ink); text-decoration: none;
+        border: 1px solid var(--line); border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(26, 26, 26, .16);
+        padding: 14px 40px 14px 16px;
+        font-size: 14px; font-weight: 600; line-height: 1.45;
+        opacity: 0; transform: translateY(18px); pointer-events: none;
+        transition: opacity .45s ease, transform .45s ease;
+      }
+      .aviso.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+      .aviso-fechar {
+        position: absolute; top: 4px; right: 4px;
+        width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+        font-size: 17px; line-height: 1; color: var(--ink-soft);
+        border-radius: 999px; cursor: pointer; user-select: none;
+      }
     </style>
   </head>
   <body>
@@ -207,5 +227,59 @@
       </footer>
 
     </main>
+
+    <!-- ============ AVISOS ESPORÁDICOS (destaques verdadeiros, sem prova social inventada) ============ -->
+    <a class="aviso" id="aviso" href="#" aria-live="polite">
+      <span class="aviso-texto" id="avisoTexto"></span>
+      <span class="aviso-fechar" id="avisoFechar" role="button" aria-label="Fechar avisos">×</span>
+    </a>
+    <script>
+      (function () {
+        var avisos = [
+          { texto: "🍉 Novo na vitrine: Comer Bem com a Caneta — receitas pra quem usa GLP-1",
+            link: "https://pay.kiwify.com.br/LkEBdUt" },
+          { texto: "📗 Amostra grátis no WhatsApp: manda CONGELADOS e recebe 3 receitas do Congelados da Semana",
+            link: "https://wa.me/554888723772?text=CONGELADOS" },
+          { texto: "🎁 Mini e-book grátis: manda QUERO no WhatsApp e recebe 7 receitas proteicas de air fryer",
+            link: "https://wa.me/554888723772?text=QUERO%20meu%20mini%20e-book%20gr%C3%A1tis%20de%20air%20fryer%20%F0%9F%8D%89" },
+          { texto: "💉 Comer Bem com a Caneta: 12 receitas pros 3 tipos de dia — enjoo, pouco apetite e dia bom",
+            link: "https://pay.kiwify.com.br/LkEBdUt" },
+          { texto: "🧠 Método SIANI: acompanhamento nutricional online com o Leonel — conheça como funciona",
+            link: "https://leonelmachadonutri.com.br/metodo-siani" },
+          { texto: "🧊 Congelados da Semana: cozinhe 1x no domingo e coma bem a semana toda",
+            link: "https://pay.kiwify.com.br/DbPhszx" }
+        ];
+        var caixa = document.getElementById("aviso");
+        var texto = document.getElementById("avisoTexto");
+        var fechar = document.getElementById("avisoFechar");
+        var indice = 0, silenciado = false, tShow = null, tHide = null;
+
+        function proximoIntervalo() { return 25000 + Math.random() * 20000; } // 25–45 s
+
+        function mostrar() {
+          if (silenciado) return;
+          var a = avisos[indice % avisos.length];
+          indice++;
+          texto.textContent = a.texto;
+          caixa.href = a.link;
+          caixa.classList.add("show");
+          tHide = setTimeout(esconder, 5000);
+        }
+        function esconder() {
+          caixa.classList.remove("show");
+          if (!silenciado) tShow = setTimeout(mostrar, proximoIntervalo());
+        }
+        fechar.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          silenciado = true;
+          clearTimeout(tShow);
+          clearTimeout(tHide);
+          caixa.classList.remove("show");
+        });
+
+        tShow = setTimeout(mostrar, 8000); // primeiro aviso ~8 s após abrir
+      })();
+    </script>
   </body>
 </html>
