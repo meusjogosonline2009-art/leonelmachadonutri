@@ -96,7 +96,8 @@
         scrollbar-width: none;
       }
       .rail::-webkit-scrollbar { display: none; }
-      .rail .card { flex: 0 0 85%; scroll-snap-align: start; margin-bottom: 0; }
+      .rail .card { flex: 0 0 85%; scroll-snap-align: start; margin-bottom: 0; display: flex; flex-direction: column; }
+      .rail .card a.btn:first-of-type { margin-top: auto; }
 
       /* ---------- cartão SIANI ---------- */
       .card.siani { background: var(--navy); border-color: var(--navy-deep); color: #f7f3ec; }
