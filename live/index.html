@@ -370,6 +370,131 @@
         .t-mural .m-linha{ padding:1.1cqw 2.2cqw; font-size:3.4cqw; }
       }
 
+      /* ============ ÁREA DE SEGURANÇA DA LIVE + TUDO NO QUADRO 1080×1920 ============ */
+      /* O TikTok cobre o topo (~150px: avatar, nome, botões) e a base (~130px:
+         caixa de comentários). Todo o conteúdo vive dentro da moldura interna:
+         topo 150px, base 130px e laterais de 5% — e as alturas internas foram
+         redistribuídas para TODOS os blocos caberem visíveis ao mesmo tempo:
+         palco e joguinho com 2/3 da largura, histórico e mural na coluna lateral. */
+      .tela{
+        display:grid;
+        grid-template-columns:1fr 1fr 1fr;
+        grid-template-rows:auto auto auto auto minmax(0,1.1fr) minmax(0,.9fr) auto auto;
+        column-gap:.7cqw; row-gap:.6cqw;
+        height:100dvh; min-height:100dvh; overflow:hidden;
+        padding:7.8dvh 2.81dvh 6.77dvh;
+      }
+      .t-topo{ grid-column:1 / -1; grid-row:1; }
+      .t-instrucao{ grid-column:1 / -1; grid-row:2; }
+      .t-meta{ grid-column:1 / -1; grid-row:3; }
+      .t-curtidas{ grid-column:1 / -1; grid-row:4; }
+      .t-palco{ grid-column:1 / 3; grid-row:5; }
+      .t-secao-mural{ grid-column:3; grid-row:5; min-width:0; overflow:hidden; }
+      .t-jogo{ grid-column:1 / 3; grid-row:6; }
+      .t-secao-hist{ grid-column:3; grid-row:6; min-width:0; overflow:hidden; }
+      .t-produto{ grid-column:1 / -1; grid-row:7; }
+      .t-rodape{ grid-column:1 / -1; grid-row:8; }
+      /* --- topo / marca compacto, @s lado a lado --- */
+      .t-topo{ gap:.7cqw; }
+      .t-marca{ gap:2cqw; }
+      .t-marca svg{ width:6.5cqw; height:6.5cqw; }
+      .t-marca .rs{ font-size:4.15cqw; letter-spacing:-.1cqw; }
+      .t-marca .rs small{ font-size:2.15cqw; letter-spacing:.3cqw; margin-top:.5cqw; }
+      .t-live{ font-size:2.45cqw; padding:1cqw 1.8cqw; gap:1.1cqw; }
+      .t-live .dot{ width:1.9cqw; height:1.9cqw; }
+      .t-instas{ flex-direction:row; gap:.7cqw; }
+      .t-instas .ig{ flex:1; font-size:2.4cqw; padding:.5cqw 1.6cqw; gap:1.4cqw; }
+      .t-instas .ig svg{ width:3.2cqw; height:3.2cqw; }
+      /* --- instrução --- */
+      .t-instrucao{ padding:1cqw 3cqw; border-radius:20px; }
+      .t-instrucao .l1{ font-size:3.05cqw; }
+      .t-instrucao .l2{ font-size:2.5cqw; margin-top:.35cqw; }
+      /* --- cronômetro + meta --- */
+      .t-meta{ gap:2cqw; }
+      .t-crono{ width:32cqw; padding:1.15cqw .8cqw; border-radius:20px; }
+      .t-crono .rotulo{ font-size:2.4cqw; }
+      .t-crono .tempo{ font-size:5.7cqw; }
+      .t-crono .fila-info{ font-size:2.2cqw; margin-top:.3cqw; white-space:nowrap; }
+      .t-barra{ padding:1.15cqw 2.6cqw; gap:.7cqw; border-radius:20px; }
+      .t-barra .b-titulo{ font-size:2.8cqw; }
+      .t-barra .b-num{ font-size:2.6cqw; }
+      .t-barra .trilho{ height:2.6cqw; }
+      .t-barra .b-frase{ font-size:1.95cqw; line-height:1.25; }
+      /* --- metas de curtidas --- */
+      .t-curtidas{ padding:1cqw 2.6cqw; gap:.7cqw; border-radius:20px; }
+      .t-curtidas .cu-titulo{ font-size:3.1cqw; }
+      .t-curtidas .cu-total{ font-size:3cqw; }
+      .t-curtidas .cu-falta{ font-size:2.65cqw; }
+      .t-curtidas .cu-chip{ font-size:2.15cqw; padding:.5cqw .2cqw; }
+      /* --- palco (2/3): chamada flutua no topo; some durante o resultado --- */
+      .t-palco{ min-height:0; height:100%; padding:8.6cqw 3.2cqw 2cqw; border-radius:26px; }
+      .t-palco:has(> #p-calc:not([hidden])){ padding-top:2.4cqw; }
+      .t-palco:has(> #p-calc:not([hidden])) .t-chamada{ display:none; }
+      .t-palco .t-chamada{ position:absolute; top:1.2cqw; left:50%; transform:translateX(-50%); width:max-content; max-width:94%;
+        min-height:0; font-size:2.3cqw; padding:.65cqw 2.2cqw; margin:0; z-index:2; }
+      .t-palco .t-chamada svg{ width:3.2cqw; height:3.2cqw; }
+      .t-palco .p-espera svg{ width:7cqw; height:7cqw; }
+      .t-palco .p-espera .e1{ font-size:4cqw; margin-top:1cqw; }
+      .t-palco .p-espera .e2{ font-size:3cqw; }
+      .t-palco .quem .nome{ font-size:4.8cqw; }
+      .t-palco .quem .dados{ font-size:3.3cqw; }
+      .t-palco .imc-num{ font-size:8.7cqw; }
+      .t-palco .faixa-nome{ font-size:4.4cqw; padding:1.1cqw 2.6cqw; }
+      .t-palco .frase{ font-size:3.1cqw; line-height:1.28; padding:1.5cqw 2.4cqw; }
+      .t-palco .meio{ margin-top:1cqw; }
+      .t-palco .escala{ margin-top:1.4cqw; }
+      .t-palco .aviso{ font-size:2.5cqw; margin-top:.8cqw; }
+      /* --- joguinho do casal (2/3): personagem em palco que encolhe inteiro --- */
+      .t-jogo{ height:100%; padding:1cqw 2cqw; gap:.4cqw; border-radius:20px; overflow:hidden; }
+      .t-jogo .j-topo{ flex-direction:row; align-items:baseline; }
+      .t-jogo .j-titulo{ font-size:2.7cqw; }
+      .t-jogo .j-vitorias{ font-size:2.15cqw; }
+      .t-jogo .j-banner{ font-size:1.85cqw; padding:.55cqw 1.2cqw; line-height:1.25; }
+      .t-jogo .j-dupla{ flex:1 1 auto; min-height:0; align-items:stretch; gap:1.2cqw; }
+      .t-jogo .j-pers{ display:grid; grid-template-columns:5.2cqw 1fr; grid-template-rows:auto 1fr auto auto;
+        column-gap:1.1cqw; row-gap:.4cqw; align-items:center; padding:1cqw; min-width:0; overflow:hidden; }
+      .t-jogo .j-time{ grid-column:2; grid-row:1; justify-self:start; font-size:2.6cqw; padding:.45cqw 2cqw; }
+      .t-jogo .j-char{ grid-column:1; grid-row:1 / 5; width:100%; height:100%; aspect-ratio:auto; margin:0; align-self:stretch; }
+      .t-jogo .j-fase{ grid-column:2; grid-row:2; align-self:end; font-size:2.3cqw; white-space:nowrap; }
+      .t-jogo .j-barra{ grid-column:2; grid-row:3; height:1.4cqw; }
+      .t-jogo .j-info{ grid-column:2; grid-row:4; align-self:start; font-size:2.1cqw; line-height:1.2; }
+      .t-jogo .j-vs{ align-self:center; font-size:4cqw; flex:none; }
+      .t-jogo .j-msg{ font-size:2.15cqw; min-height:0; line-height:1.25; }
+      .t-jogo .j-rodape{ font-size:1.9cqw; }
+      /* --- coluna lateral: mural (linha do palco) e histórico (linha do casal) --- */
+      .t-secao-titulo{ font-size:2.45cqw; margin-bottom:.8cqw; }
+      .t-secao-mural .t-secao-titulo{ flex-direction:column; gap:0; }
+      .t-secao-mural .t-secao-titulo span:last-child{ font-size:2.15cqw; }
+      .t-hist{ gap:1cqw; }
+      .t-hist .h-card{ padding:.9cqw .8cqw; border-radius:14px; }
+      .t-hist .h-card .h-nome{ font-size:2.6cqw; }
+      .t-hist .h-card .h-imc{ font-size:3.2cqw; }
+      .t-hist .h-card .h-faixa{ font-size:2.05cqw; }
+      .t-hist .h-vazio{ font-size:2.7cqw; padding:1.1cqw; }
+      .t-mural{ gap:.9cqw; }
+      .t-mural .m-linha{ font-size:2.6cqw; padding:.7cqw 1.6cqw; border-radius:14px; gap:1.4cqw; }
+      .t-mural .m-linha .m-emoji{ font-size:3.4cqw; }
+      .t-mural .m-linha .m-tempo{ font-size:2.3cqw; }
+      .t-mural .m-linha:nth-child(n+2){ display:none; }
+      .t-mural .m-vazio{ font-size:2.55cqw; padding:.9cqw; line-height:1.25; }
+      .m-top{ font-size:2.5cqw; padding:.65cqw 1.6cqw; margin-bottom:.9cqw; border-radius:14px; }
+      /* --- rodízio de produtos --- */
+      .t-produto{ padding:1.6cqw 2.2cqw; gap:2.2cqw; border-radius:20px; }
+      .t-produto .p-capa{ width:9.5cqw; }
+      .t-produto .info{ gap:.6cqw; }
+      .t-produto .info .i-tag{ font-size:2.4cqw; }
+      .t-produto .info .i-frase{ font-size:2.45cqw; line-height:1.25; }
+      .t-produto .info .i-palavra{ font-size:2.9cqw; }
+      .t-produto .info .i-palavra b{ padding:.4cqw 2cqw; }
+      .p-menu .m-tit{ font-size:2.5cqw; margin-bottom:.6cqw; }
+      .p-menu .m-linha{ font-size:2cqw; padding:.3cqw 0; flex-wrap:nowrap; line-height:1.2; }
+      .p-menu .m-linha .quem{ white-space:nowrap; }
+      .p-menu .m-linha .efeito{ font-size:2cqw; white-space:nowrap; }
+      /* --- rodapé --- */
+      .t-rodape{ gap:.6cqw; }
+      .t-rodape .r-linha{ font-size:2.7cqw; padding:.9cqw 1.6cqw; }
+      .t-rodape .r-stats{ font-size:2.5cqw; }
+
       /* ============ PAINEL ============ */
       .painel{ max-width:860px; margin:0 auto; padding:22px 16px 60px; }
       .painel header{ display:flex; align-items:center; gap:12px; margin-bottom:6px; }
@@ -456,8 +581,6 @@
       </div>
     </div>
 
-    <div class="t-chamada" id="t-chamada"></div>
-
     <div class="t-curtidas" id="t-curtidas">
       <div class="cu-topo"><span class="cu-titulo">👍 METAS DE CURTIDAS</span><span class="cu-total"><span id="cu-total">0</span> curtidas</span></div>
       <div class="cu-falta" id="cu-falta">Faltam <b>500</b> curtidas pra liberar a próxima dica especial!</div>
@@ -491,6 +614,7 @@
         <div class="frase" id="c-frase">—</div>
         <div class="aviso">IMC é uma triagem educativa — não é diagnóstico.</div>
       </div>
+      <div class="t-chamada" id="t-chamada"></div>
       <div class="t-destaque" id="t-destaque" hidden>
         <div class="d-emoji" id="d-emoji">🎁</div>
         <div class="d-obrigado">OBRIGADO PELO APOIO!</div>
@@ -533,12 +657,12 @@
       <div class="j-rodape">Joguinho da live: os kg são fictícios, só diversão</div>
     </div>
 
-    <div>
+    <div class="t-secao-hist">
       <div class="t-secao-titulo"><span>ÚLTIMOS IMCs CALCULADOS</span><span id="t-descartes"></span></div>
       <div class="t-hist" id="t-hist"><div class="h-vazio">Os resultados aparecem aqui</div></div>
     </div>
 
-    <div>
+    <div class="t-secao-mural">
       <div class="t-secao-titulo"><span>MURAL DE APOIADORES</span><span>presente = mais tempo de live</span></div>
       <div class="m-top" id="t-topo-mural" hidden>👑 <span><b>TOP DO EPISÓDIO:</b> <span id="t-topo-nome">—</span></span></div>
       <div class="t-mural" id="t-mural"><div class="m-vazio">Quem apoiar a live aparece aqui 💚</div></div>
