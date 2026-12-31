@@ -696,6 +696,8 @@
   var params = new URLSearchParams(location.search);
   var MODO = params.get("modo") || "capa";
   var SIM_PARAM = params.get("sim"); // "1" liga, "0" desliga
+  var FONTE_PARAM = (params.get("fonte") || "").toLowerCase();
+  var MODO_TIKFINITY = FONTE_PARAM === "tikfinity"; // fonte=tikfinity: só eventos reais, simulador nunca liga
 
   function $(id){ return document.getElementById(id); }
   function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
@@ -895,8 +897,9 @@
       curtidas: 0, marcoIdx: 0, ultTotalLikes: -1, dicaAte: 0,
       topMoedas: {},
       jogo: { times: {}, pontos: { ELE: 0, ELA: 0 }, vitorias: { ELE: 0, ELA: 0 }, msg: "" },
-      simOn: SIM_PARAM !== "0",
+      simOn: MODO_TIKFINITY ? false : (SIM_PARAM !== "0"),
       wsAberto: false,
+      wsJaConectou: false,
       inicio: Date.now(),
       cont: { imcs: 0, presentes: 0, moedas: 0, descartados: 0 }
     };
@@ -925,9 +928,16 @@
       jMsg: $("j-msg")
     };
 
+    function simAtivo(){
+      if(MODO_TIKFINITY) return false;
+      if(S.wsJaConectou) return false;
+      return !!S.simOn;
+    }
     function fonteAtual(){
-      if(S.wsAberto) return ["TIKFINITY", "tik"];
-      if(S.simOn) return ["SIMULAÇÃO", "sim"];
+      if(S.wsAberto) return [MODO_TIKFINITY ? "TIKFINITY • REAL" : "TIKFINITY", "tik"];
+      if(MODO_TIKFINITY) return [S.wsJaConectou ? "TIKFINITY • RECONECTANDO" : "TIKFINITY • CONECTANDO", "sim"];
+      if(S.wsJaConectou) return ["TIKFINITY • RECONECTANDO", "sim"];
+      if(simAtivo()) return ["SIMULAÇÃO", "sim"];
       return ["MANUAL", ""];
     }
 
@@ -1384,7 +1394,7 @@
       enviarMsg({ type:"state", de:"tela", restante:S.restante, rodando:S.rodando, encerrado:S.encerrado,
         metaAlvo:S.metaAlvo, metaAtual:S.metaAtual, metaNivel:S.metaNivel, fila:S.fila.length,
         curtidas:S.curtidas, proxMarco:(S.marcoIdx < MARCOS_CURTIDAS.length ? MARCOS_CURTIDAS[S.marcoIdx] : null),
-        simOn:S.simOn, ws:S.wsAberto, noAr:(Date.now()-S.inicio)/1000, cont:S.cont, jogo:jogoEstado() });
+        simOn:simAtivo(), ws:S.wsAberto, noAr:(Date.now()-S.inicio)/1000, cont:S.cont, jogo:jogoEstado() });
     }
 
     /* ---------- comandos vindos do painel ---------- */
@@ -1410,7 +1420,11 @@
           break;
         case "presente": receberPresente(msg.nome || "Apoiador", msg.presente || "Presente", msg.moedas, msg.time || null); break;
         case "jogoTime": if(msg.time === "ELE" || msg.time === "ELA"){ registrarTime(msg.nome || "Teste", msg.time); divulgarEstado(); } break;
-        case "sim": S.simOn = !!msg.on; break;
+        case "sim":
+          if(MODO_TIKFINITY) S.simOn = false;
+          else if(msg.on && S.wsJaConectou) S.simOn = false;
+          else S.simOn = !!msg.on;
+          break;
         case "limparFila": S.fila = []; renderFilaInfo(); break;
         case "pedirEstado": break;
       }
@@ -1457,7 +1471,7 @@
       var esperaComentario = simComentarios === 0 ? 3000 : 4000 + Math.random()*5000;
       setTimeout(function(){
         simComentarios++;
-        if(S.simOn && !S.encerrado){
+        if(simAtivo() && !S.encerrado){
           var txt = comentarioSim();
           var quem = nomeSim();
           var tj = detectarTime(txt);
@@ -1470,7 +1484,7 @@
     })();
     (function agendarTime(){
       setTimeout(function(){
-        if(S.simOn && !S.encerrado){
+        if(simAtivo() && !S.encerrado){
           registrarTime(nomeSim(), Math.random() < 0.5 ? "ELE" : "ELA");
           divulgarEstado();
         }
@@ -1480,7 +1494,7 @@
     /* curtidas simuladas: rajadas de tap-tap, com picos ocasionais */
     (function agendarCurtidas(){
       setTimeout(function(){
-        if(S.simOn && !S.encerrado){
+        if(simAtivo() && !S.encerrado){
           var rajada = Math.random() < 0.12
             ? 40 + Math.floor(Math.random() * 80)
             : 3 + Math.floor(Math.random() * 22);
@@ -1495,7 +1509,7 @@
       var esperaPresente = simPresentes === 0 ? 8000 : 12000 + Math.random()*8000;
       setTimeout(function(){
         simPresentes++;
-        if(S.simOn && !S.encerrado){
+        if(simAtivo() && !S.encerrado){
           /* varia o time a cada presente simulado: ELE, ELA, ELE, ELA… */
           simTimeDaVez = simTimeDaVez === "ELE" ? "ELA" : "ELE";
           var timeSim = simTimeDaVez;
@@ -1526,7 +1540,7 @@
       var ws;
       try{ ws = new WebSocket("ws://localhost:21213"); }
       catch(e){ setTimeout(conectarWS, 5000); return; }
-      ws.onopen = function(){ S.wsAberto = true; wsTentativas = 0; divulgarEstado(); };
+      ws.onopen = function(){ S.wsAberto = true; S.wsJaConectou = true; S.simOn = false; wsTentativas = 0; divulgarEstado(); };
       ws.onclose = function(){ S.wsAberto = false; setTimeout(conectarWS, 5000); };
       ws.onerror = function(){ try{ ws.close(); }catch(e){} };
       ws.onmessage = function(ev){
@@ -1572,6 +1586,7 @@
 
     /* ---------- início ---------- */
     renderMeta(); renderStats(); renderProduto(); renderFilaInfo(); renderHistorico(); renderMural(); renderChamada(); renderJogo(); renderCurtidas();
+    var f0 = fonteAtual(); el.sFonte.textContent = f0[0]; el.sFonte.className = "fonte " + f0[1];
     divulgarEstado();
   }
   </script>
