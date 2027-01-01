@@ -1,8 +1,9 @@
 // Máquina de E-books do Nutri — área de membros (Supabase Auth + dados)
+// Visual estilo Netflix: hero + fileiras + modal de detalhe.
 var SUPA_URL = "https://bapvarlidnvqoaulwdok.supabase.co";
 var SUPA_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJhcHZhcmxpZG52cW9hdWx3ZG9rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3NjQyOTEsImV4cCI6MjExNDM0MDI5MX0.9aRMwIvlj2iROeQ8qV7-6DVvoOyRQLhdq6ys2fQhK2s";
 var sb = window.supabase.createClient(SUPA_URL, SUPA_ANON);
-var usuario = null, perfil = null, arquivosBucket = [];
+var usuario = null, perfil = null, arquivosBucket = [], novidadeAtual = null;
 
 function msg(id, texto, ok) {
   var el = document.getElementById(id);
@@ -12,6 +13,10 @@ function msg(id, texto, ok) {
 function marca() { return (perfil && perfil.nome_marca) ? perfil.nome_marca : "sua marca"; }
 function comNome(t) { return (t || "").split("{nome}").join(marca()); }
 function esc(s) { return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function rolar(id, dir) {
+  var el = document.getElementById(id);
+  if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+}
 
 function mostrarAba(qual) {
   document.getElementById("form-entrar").style.display = qual === "entrar" ? "block" : "none";
@@ -55,9 +60,10 @@ async function iniciar(user) {
     perfil = ins.data || { nome_marca: nome, plano: "vitalicio", cor: "#1E5631" };
   }
   document.getElementById("tela-auth").style.display = "none";
-  document.getElementById("tela-painel").style.display = "flex";
+  document.getElementById("tela-painel").style.display = "block";
   aplicarPerfil();
   renderTudo();
+  ir("inicio");
   carregarBucket(); carregarNovidades(); carregarPedidos();
 }
 
@@ -65,7 +71,9 @@ function aplicarPerfil() {
   document.getElementById("menu-marca").textContent = marca();
   document.getElementById("menu-plano").textContent = perfil.plano === "vitalicio" ? "Plano Vitalício" : "Plano Mensal";
   if (perfil.cor) document.documentElement.style.setProperty("--marca", perfil.cor);
-  document.querySelector(".menu").style.background = perfil.cor || "#123B24";
+  var avatar = document.getElementById("avatar-marca");
+  avatar.style.background = perfil.cor || "#1E5631";
+  avatar.textContent = (marca() || "M").trim().charAt(0).toUpperCase();
   document.getElementById("f-marca").value = perfil.nome_marca || "";
   document.getElementById("f-nome").value = perfil.nome || "";
   document.getElementById("f-cor").value = perfil.cor || "#1E5631";
@@ -75,10 +83,11 @@ function aplicarPerfil() {
   document.getElementById("card-plano").innerHTML =
     "<h3>" + (perfil.plano === "vitalicio" ? "⭐ Plano Vitalício — R$ 399 único" : "Plano Mensal — R$ 99/mês") + "</h3>" +
     "<p>Conta: <strong>" + esc(perfil.email || usuario.email) + "</strong><br>Marca: <strong>" + esc(marca()) + "</strong></p>" +
-    "<p style='margin-top:8px;font-size:.92rem;color:#4c5847'>" +
+    "<p style='margin-top:8px;font-size:.92rem;color:var(--muted)'>" +
     (perfil.plano === "vitalicio"
       ? "Você tem acesso para sempre à biblioteca, a todos os pacotes futuros e a 2 pedidos sob encomenda por mês."
       : "Sua assinatura dá acesso à biblioteca, ao pacote novo de cada mês e a 1 pedido sob encomenda por mês.") + "</p>";
+  pintarHeroMarca();
 }
 
 async function salvarMarca() {
@@ -96,46 +105,104 @@ async function salvarMarca() {
   msg("painel-msg", "Marca salva! Suas capas e textos já estão com a sua identidade. 💚", true);
 }
 
-function capaHTML(e, extra) {
-  return "<div class='capa-card'><img alt='Capa " + esc(e.titulo) + "' src='" + (window.CAPAS[e.slug] || "") + "'>" +
-    "<h3>" + esc(e.titulo) + "</h3><p>" + esc(e.tema) + "</p>" + (extra || "") + "</div>";
+/* ---------- Cards / fileiras ---------- */
+function temPdf(e) { return arquivosBucket.indexOf(e.slug + ".pdf") >= 0; }
+
+function capaCard(e) {
+  var selo = temPdf(e)
+    ? "<span class='pill dourada selo-card'>PDF pronto</span>"
+    : "<span class='pill producao selo-card'>PDF em produção</span>";
+  return "<div class='capa-card' onclick='abrirEbook(\"" + e.slug + "\")'>" + selo +
+    "<img alt='Capa " + esc(e.titulo) + "' src='" + (window.CAPAS[e.slug] || "") + "'>" +
+    "<div class='info'><h3>" + esc(e.titulo) + "</h3></div></div>";
 }
 
 function renderTudo() {
-  // Prévia de capas com a marca
+  // Prévia de capas com a marca (Minha Marca)
   document.getElementById("previa-capas").innerHTML = window.EBOOKS.slice(0, 4).map(function(e){
-    return "<div class='capa-card'><img alt='' src='" + (window.CAPAS[e.slug] || "") + "'><h3>" + esc(e.titulo) + "</h3><p>por " + esc(marca()) + "</p></div>";
+    return "<div class='capa-card' onclick='abrirEbook(\"" + e.slug + "\")'><img alt='' src='" + (window.CAPAS[e.slug] || "") + "'><div class='info'><h3>" + esc(e.titulo) + "</h3><p>por " + esc(marca()) + "</p></div></div>";
   }).join("");
-  // Biblioteca
-  document.getElementById("lista-ebooks").innerHTML = window.EBOOKS.map(function(e){
-    var tem = arquivosBucket.indexOf(e.slug + ".pdf") >= 0;
-    var botao = tem
-      ? "<p style='padding-bottom:12px'><button class='btn verde' style='padding:9px 18px;font-size:.85rem' onclick='baixar(\"" + e.slug + "\")'>Baixar PDF</button></p>"
-      : "<p style='padding-bottom:12px'><span class='pill producao'>PDF em produção</span></p>";
-    return capaHTML(e, botao);
+  // Biblioteca (fileira da Início + grade completa)
+  var cards = window.EBOOKS.map(capaCard).join("");
+  document.getElementById("row-ebooks").innerHTML = cards;
+  document.getElementById("lista-ebooks").innerHTML = cards;
+  // Stories (fileira + lista completa)
+  document.getElementById("row-stories").innerHTML = window.STORIES.map(function(s){
+    return "<div class='mini-card' onclick='ir(\"stories\")'><span class='pill'>" + esc(s.tema) + "</span><p>" + esc(s.texto) + "</p><span class='abrir'>Ver e copiar ›</span></div>";
   }).join("");
-  // Stories
   document.getElementById("lista-stories").innerHTML = window.STORIES.map(function(s, i){
     return "<div class='card'><span class='pill'>" + esc(s.tema) + "</span><div class='texto-copia' id='story-" + i + "'>" + esc(s.texto) + "</div>" +
-      "<button class='btn verde' style='padding:8px 18px;font-size:.85rem' onclick='copiar(\"story-" + i + "\")'>Copiar texto</button></div>";
+      "<button class='btn verde pequeno' onclick='copiar(\"story-" + i + "\")'>Copiar texto</button></div>";
   }).join("");
-  // Posts
+  // Posts (fileira + lista completa)
+  document.getElementById("row-posts").innerHTML = window.POSTS.map(function(p){
+    return "<div class='mini-card' onclick='ir(\"posts\")'><h3>" + esc(p.titulo) + "</h3><p>" + esc(comNome(p.legenda)) + "</p><span class='abrir'>Ver e copiar ›</span></div>";
+  }).join("");
   document.getElementById("lista-posts").innerHTML = window.POSTS.map(function(p, i){
     return "<div class='card'><h3>" + esc(p.titulo) + "</h3><div class='texto-copia' id='post-" + i + "'>" + esc(comNome(p.legenda)) + "</div>" +
-      "<button class='btn verde' style='padding:8px 18px;font-size:.85rem' onclick='copiar(\"post-" + i + "\")'>Copiar legenda</button></div>";
+      "<button class='btn verde pequeno' onclick='copiar(\"post-" + i + "\")'>Copiar legenda</button></div>";
   }).join("");
-  // Funil
+  // Funil (fileira + lista completa)
+  document.getElementById("row-funil").innerHTML = window.FUNIL.map(function(f){
+    return "<div class='passo-card' onclick='ir(\"funil\")'><span class='pill dourada'>" + esc(f.etapa) + "</span><p>" + esc(comNome(f.texto)) + "</p><span class='abrir'>Ver e copiar ›</span></div>";
+  }).join("");
   document.getElementById("lista-funil").innerHTML = window.FUNIL.map(function(f, i){
-    return "<div class='card'><span class='pill'>" + esc(f.etapa) + "</span><div class='texto-copia' id='funil-" + i + "'>" + esc(comNome(f.texto)) + "</div>" +
-      "<button class='btn verde' style='padding:8px 18px;font-size:.85rem' onclick='copiar(\"funil-" + i + "\")'>Copiar mensagem</button></div>";
+    return "<div class='card'><span class='pill dourada'>" + esc(f.etapa) + "</span><div class='texto-copia' id='funil-" + i + "'>" + esc(comNome(f.texto)) + "</div>" +
+      "<button class='btn verde pequeno' onclick='copiar(\"funil-" + i + "\")'>Copiar mensagem</button></div>";
   }).join("");
+  pintarHeroMarca();
 }
+
+/* ---------- Hero (pacote do mês) ---------- */
+function pintarHeroMarca() {
+  var el = document.getElementById("hero-marca");
+  if (el && perfil) el.innerHTML = "Biblioteca de <strong>" + esc(marca()) + "</strong> · " + (perfil.plano === "vitalicio" ? "Plano Vitalício" : "Plano Mensal");
+}
+function acharEbook(titulo) {
+  titulo = (titulo || "").toLowerCase();
+  for (var i = 0; i < window.EBOOKS.length; i++) {
+    if (titulo.indexOf(window.EBOOKS[i].titulo.toLowerCase()) >= 0) return window.EBOOKS[i];
+  }
+  return null;
+}
+function renderHero(novidade) {
+  novidadeAtual = novidade;
+  var eb = novidade ? (acharEbook(novidade.titulo) || window.EBOOKS[0]) : window.EBOOKS[0];
+  document.getElementById("hero-eyebrow").textContent = novidade ? ("Novo · " + (novidade.mes || "Pacote do mês")) : "Destaque da biblioteca";
+  document.getElementById("hero-titulo").textContent = novidade ? novidade.titulo : eb.titulo;
+  document.getElementById("hero-desc").textContent = novidade ? (novidade.descricao || eb.tema) : eb.tema;
+  document.getElementById("hero-fundo-img").src = window.CAPAS[eb.slug] || "";
+  document.getElementById("hero-acao").innerHTML =
+    "<button class='btn' onclick='abrirEbook(\"" + eb.slug + "\")'>Ver o pacote</button> " +
+    "<button class='btn fantasma' onclick='ir(\"novidades\")'>Novidades do mês</button>";
+  pintarHeroMarca();
+}
+
+/* ---------- Modal de detalhe do e-book ---------- */
+function abrirEbook(slug) {
+  var e = null;
+  window.EBOOKS.forEach(function(x){ if (x.slug === slug) e = x; });
+  if (!e) return;
+  document.getElementById("m-capa").src = window.CAPAS[e.slug] || "";
+  document.getElementById("m-titulo").textContent = e.titulo;
+  document.getElementById("m-desc").textContent = e.tema;
+  document.getElementById("m-marca-nome").textContent = marca();
+  document.getElementById("m-acao").innerHTML = temPdf(e)
+    ? "<button class='btn' onclick='baixar(\"" + e.slug + "\")'>Baixar PDF</button>"
+    : "<span class='pill producao' style='font-size:.85rem;padding:7px 14px'>PDF em produção — ele aparece aqui assim que for publicado</span>";
+  document.getElementById("modal-ebook").className = "modal-fundo aberto";
+  document.body.style.overflow = "hidden";
+}
+function fecharModal() {
+  document.getElementById("modal-ebook").className = "modal-fundo";
+  document.body.style.overflow = "";
+}
+document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") fecharModal(); });
 
 function copiar(id) {
   var t = document.getElementById(id).textContent;
   if (navigator.clipboard) navigator.clipboard.writeText(t);
   msg("painel-msg", "Texto copiado! É só colar onde você vai postar/enviar. 💚", true);
-  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function baixar(slug) {
@@ -152,9 +219,21 @@ async function carregarBucket() {
 async function carregarNovidades() {
   var r = await sb.from("novidades").select("*").order("created_at", { ascending: false });
   var el = document.getElementById("lista-novidades");
-  if (r.error || !r.data || !r.data.length) { el.innerHTML = "<div class='card'><p>Nenhuma novidade por enquanto — o próximo pacote entra no início do mês.</p></div>"; return; }
+  var row = document.getElementById("row-novidades");
+  if (r.error || !r.data || !r.data.length) {
+    el.innerHTML = "<div class='card'><p>Nenhuma novidade por enquanto — o próximo pacote entra no início do mês.</p></div>";
+    row.innerHTML = "<div class='mini-card'><h3>Em breve</h3><p>O próximo pacote entra no início do mês.</p></div>";
+    renderHero(null);
+    return;
+  }
+  renderHero(r.data[0]);
+  row.innerHTML = r.data.map(function(n){
+    var eb = acharEbook(n.titulo);
+    if (eb) return capaCard(eb);
+    return "<div class='mini-card'><span class='pill dourada'>" + esc(n.mes) + "</span><h3>" + esc(n.titulo) + "</h3><p>" + esc(n.descricao) + "</p></div>";
+  }).join("");
   el.innerHTML = r.data.map(function(n){
-    return "<div class='card'><span class='pill'>" + esc(n.mes) + "</span><h3>" + esc(n.titulo) + "</h3><p>" + esc(n.descricao) + "</p></div>";
+    return "<div class='card'><span class='pill dourada'>" + esc(n.mes) + "</span><h3 style='margin-top:10px'>" + esc(n.titulo) + "</h3><p>" + esc(n.descricao) + "</p></div>";
   }).join("");
 }
 
@@ -168,12 +247,12 @@ async function carregarPedidos() {
   var doMes = lista.filter(function(p){ var d = new Date(p.created_at); return d.getMonth() === agora.getMonth() && d.getFullYear() === agora.getFullYear(); }).length;
   var restam = Math.max(0, cotaMax() - doMes);
   document.getElementById("cota-texto").textContent = "Você ainda tem " + restam + " pedido(s) neste mês (plano " + (perfil.plano === "vitalicio" ? "Vitalício: 2/mês" : "Mensal: 1/mês") + ").";
-  if (!lista.length) { el.innerHTML = "<p style='color:#66705f'>Nenhum pedido ainda.</p>"; return; }
+  if (!lista.length) { el.innerHTML = "<p style='color:var(--muted)'>Nenhum pedido ainda.</p>"; return; }
   var nomes = { recebido: "📥 Recebido", producao: "🛠️ Em produção", entregue: "✅ Entregue" };
   el.innerHTML = lista.map(function(p){
     var botao = p.arquivo_url ? " · <a href='" + esc(p.arquivo_url) + "' target='_blank'>baixar material</a>" : "";
-    return "<p style='padding:8px 0;border-bottom:1px solid #eee'><strong>" + esc(p.tipo) + " — " + esc(p.tema) + "</strong><br>" +
-      "<small>" + (nomes[p.status] || p.status) + " · " + new Date(p.created_at).toLocaleDateString("pt-BR") + botao + "</small></p>";
+    return "<div class='pedido-item'><strong>" + esc(p.tipo) + " — " + esc(p.tema) + "</strong><br>" +
+      "<small>" + (nomes[p.status] || p.status) + " · " + new Date(p.created_at).toLocaleDateString("pt-BR") + botao + "</small></div>";
   }).join("");
 }
 
@@ -195,10 +274,10 @@ async function enviarPedido() {
 }
 
 function ir(secao) {
-  ["marca","ebooks","novidades","stories","posts","funil","pedidos","guia","plano"].forEach(function(s){
+  ["inicio","marca","ebooks","novidades","stories","posts","funil","pedidos","guia","plano"].forEach(function(s){
     document.getElementById("secao-" + s).style.display = s === secao ? "block" : "none";
   });
-  document.querySelectorAll(".menu button[data-secao]").forEach(function(b){
+  document.querySelectorAll(".barra-app nav button[data-secao]").forEach(function(b){
     b.className = b.getAttribute("data-secao") === secao ? "ativo" : "";
   });
   window.scrollTo({ top: 0 });
@@ -207,5 +286,5 @@ function ir(secao) {
 (async function(){
   var s = await sb.auth.getSession();
   if (s.data.session) iniciar(s.data.session.user);
-  else document.getElementById("tela-auth").style.display = "block";
+  else document.getElementById("tela-auth").style.display = "flex";
 })();

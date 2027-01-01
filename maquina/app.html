@@ -10,108 +10,192 @@
 
 <!-- LOGIN / CADASTRO -->
 <div id="tela-auth" class="auth-wrap" style="display:none">
-  <div style="text-align:center;margin-bottom:18px">
-    <strong style="color:var(--verde);font-size:1.15rem">MÁQUINA DE E-BOOKS <span style="color:var(--dourado)">DO NUTRI</span></strong>
-    <p style="color:#66705f;font-size:.9rem">Entre na sua área ou crie sua conta para começar.</p>
+  <div class="auth-logo">
+    <div class="logo">MÁQUINA DE E-BOOKS <span>DO NUTRI</span></div>
+    <p>Entre na sua área ou crie sua conta para começar.</p>
   </div>
-  <div class="card">
+  <div class="auth-card">
     <div id="auth-msg" class="msg"></div>
     <div class="abas">
       <button id="aba-entrar" class="ativo" onclick="mostrarAba('entrar')">Entrar</button>
       <button id="aba-cadastrar" onclick="mostrarAba('cadastrar')">Criar conta</button>
     </div>
     <div id="form-entrar">
-      <label>E-mail</label><input type="email" id="login-email" autocomplete="email">
-      <label>Senha</label><input type="password" id="login-senha" autocomplete="current-password">
-      <button class="btn verde" style="width:100%;margin-top:18px" onclick="entrar()">Entrar na minha área</button>
+      <label>E-mail</label><input type="email" id="login-email" autocomplete="email" placeholder="seu@email.com">
+      <label>Senha</label><input type="password" id="login-senha" autocomplete="current-password" placeholder="••••••••">
+      <button class="btn verde" style="width:100%;margin-top:20px" onclick="entrar()">Entrar na minha área</button>
     </div>
     <div id="form-cadastrar" style="display:none">
-      <label>Seu nome</label><input type="text" id="cad-nome" autocomplete="name">
-      <label>E-mail</label><input type="email" id="cad-email" autocomplete="email">
-      <label>Senha</label><input type="password" id="cad-senha" autocomplete="new-password">
+      <label>Seu nome</label><input type="text" id="cad-nome" autocomplete="name" placeholder="Ex.: Ana Paula">
+      <label>E-mail</label><input type="email" id="cad-email" autocomplete="email" placeholder="seu@email.com">
+      <label>Senha</label><input type="password" id="cad-senha" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
       <label>Plano</label>
       <select id="cad-plano">
         <option value="vitalicio">Vitalício — R$ 399 único</option>
         <option value="mensal">Mensal — R$ 99/mês</option>
       </select>
-      <button class="btn" style="width:100%;margin-top:18px" onclick="cadastrar()">Criar minha conta</button>
-      <p style="font-size:.8rem;color:#66705f;margin-top:10px">Ao criar a conta, sua área é liberada na hora para você montar sua marca. A confirmação do pagamento é feita na etapa seguinte.</p>
+      <button class="btn" style="width:100%;margin-top:20px" onclick="cadastrar()">Criar minha conta</button>
+      <p class="auth-nota">Ao criar a conta, sua área é liberada na hora para você montar sua marca. A confirmação do pagamento é feita na etapa seguinte.</p>
     </div>
   </div>
-  <p style="text-align:center"><a href="index.html">← Voltar para a página inicial</a></p>
+  <a class="voltar" href="index.html">← Voltar para a página inicial</a>
 </div>
 
 <!-- ÁREA DE MEMBROS -->
 <div id="tela-painel" class="painel" style="display:none">
-  <nav class="menu">
-    <div class="marca-nome" id="menu-marca">Minha Marca</div>
-    <div class="marca-plano" id="menu-plano"></div>
-    <button data-secao="marca" class="ativo" onclick="ir('marca')">🎨 Minha Marca</button>
-    <button data-secao="ebooks" onclick="ir('ebooks')">📚 E-books</button>
-    <button data-secao="novidades" onclick="ir('novidades')">✨ Novidades do Mês</button>
-    <button data-secao="stories" onclick="ir('stories')">📱 Stories prontos</button>
-    <button data-secao="posts" onclick="ir('posts')">📝 Posts prontos</button>
-    <button data-secao="funil" onclick="ir('funil')">💬 Funil de WhatsApp</button>
-    <button data-secao="pedidos" onclick="ir('pedidos')">🛠️ Pedidos</button>
-    <button data-secao="guia" onclick="ir('guia')">🧭 Guia Rápido</button>
-    <button data-secao="plano" onclick="ir('plano')">⭐ Meu Plano</button>
-    <button class="sair" onclick="sair()">Sair da conta</button>
-  </nav>
+  <header class="barra-app">
+    <a class="logo" href="#" onclick="ir('inicio');return false">MÁQUINA DE E-BOOKS <span>DO NUTRI</span></a>
+    <nav>
+      <button data-secao="inicio" class="ativo" onclick="ir('inicio')">Início</button>
+      <button data-secao="ebooks" onclick="ir('ebooks')">E-books</button>
+      <button data-secao="stories" onclick="ir('stories')">Stories</button>
+      <button data-secao="posts" onclick="ir('posts')">Posts</button>
+      <button data-secao="funil" onclick="ir('funil')">Funil</button>
+      <button data-secao="pedidos" onclick="ir('pedidos')">Pedidos</button>
+      <button data-secao="marca" onclick="ir('marca')">Minha Marca</button>
+    </nav>
+    <div class="direita">
+      <span class="plano-badge" id="menu-plano"></span>
+      <span id="menu-marca" style="font-weight:700;font-size:.9rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      <div class="avatar" id="avatar-marca" title="Minha Marca" onclick="ir('marca')">M</div>
+      <button class="sair-btn" onclick="sair()">Sair</button>
+    </div>
+  </header>
+
   <main class="conteudo">
     <div id="painel-msg" class="msg"></div>
 
-    <section id="secao-marca">
+    <!-- INÍCIO (estilo Netflix) -->
+    <section id="secao-inicio">
+      <div class="hero-app">
+        <div class="fundo"><img id="hero-fundo-img" alt=""></div>
+        <div class="txt">
+          <span class="eyebrow" id="hero-eyebrow">Pacote do mês</span>
+          <h1 id="hero-titulo">Bem-vinda à sua Máquina</h1>
+          <p id="hero-desc">Sua biblioteca de e-books prontos para vender com a sua marca.</p>
+          <div id="hero-acao"></div>
+          <div class="marca-linha" id="hero-marca"></div>
+        </div>
+      </div>
+
+      <div class="secao-fileira">
+        <div class="cab-fileira"><h2>Novidades do Mês</h2><button class="ver-tudo" onclick="ir('novidades')">Ver tudo ›</button></div>
+        <div class="fileira-wrap">
+          <button class="seta esq" onclick="rolar('row-novidades',-1)" aria-label="Anterior">‹</button>
+          <div class="fileira" id="row-novidades"></div>
+          <button class="seta dir" onclick="rolar('row-novidades',1)" aria-label="Próximo">›</button>
+        </div>
+      </div>
+
+      <div class="secao-fileira">
+        <div class="cab-fileira"><h2>Biblioteca de E-books</h2><button class="ver-tudo" onclick="ir('ebooks')">Ver tudo ›</button></div>
+        <div class="fileira-wrap">
+          <button class="seta esq" onclick="rolar('row-ebooks',-1)" aria-label="Anterior">‹</button>
+          <div class="fileira" id="row-ebooks"></div>
+          <button class="seta dir" onclick="rolar('row-ebooks',1)" aria-label="Próximo">›</button>
+        </div>
+      </div>
+
+      <div class="secao-fileira">
+        <div class="cab-fileira"><h2>Stories Prontos</h2><button class="ver-tudo" onclick="ir('stories')">Ver tudo ›</button></div>
+        <div class="fileira-wrap">
+          <button class="seta esq" onclick="rolar('row-stories',-1)" aria-label="Anterior">‹</button>
+          <div class="fileira" id="row-stories"></div>
+          <button class="seta dir" onclick="rolar('row-stories',1)" aria-label="Próximo">›</button>
+        </div>
+      </div>
+
+      <div class="secao-fileira">
+        <div class="cab-fileira"><h2>Posts Prontos</h2><button class="ver-tudo" onclick="ir('posts')">Ver tudo ›</button></div>
+        <div class="fileira-wrap">
+          <button class="seta esq" onclick="rolar('row-posts',-1)" aria-label="Anterior">‹</button>
+          <div class="fileira" id="row-posts"></div>
+          <button class="seta dir" onclick="rolar('row-posts',1)" aria-label="Próximo">›</button>
+        </div>
+      </div>
+
+      <div class="secao-fileira">
+        <div class="cab-fileira"><h2>Funil de WhatsApp</h2><button class="ver-tudo" onclick="ir('funil')">Ver tudo ›</button></div>
+        <div class="fileira-wrap">
+          <button class="seta esq" onclick="rolar('row-funil',-1)" aria-label="Anterior">‹</button>
+          <div class="fileira" id="row-funil"></div>
+          <button class="seta dir" onclick="rolar('row-funil',1)" aria-label="Próximo">›</button>
+        </div>
+      </div>
+
+      <div class="secao-fileira">
+        <div class="cab-fileira"><h2>Sua conta</h2></div>
+        <div class="fileira">
+          <div class="mini-card" onclick="ir('guia')"><h3>🧭 Guia Rápido</h3><p>Seu primeiro material no ar hoje, em 5 passos.</p><span class="abrir">Abrir ›</span></div>
+          <div class="mini-card" onclick="ir('plano')"><h3>⭐ Meu Plano</h3><p>Veja o que o seu plano inclui e seus pedidos por mês.</p><span class="abrir">Abrir ›</span></div>
+          <div class="mini-card" onclick="ir('pedidos')"><h3>🛠️ Pedidos sob encomenda</h3><p>Peça um tema específico e nossa equipe produz para você.</p><span class="abrir">Abrir ›</span></div>
+          <div class="mini-card" onclick="ir('marca')"><h3>🎨 Minha Marca</h3><p>Nome, cor e cidade: sua identidade em todos os materiais.</p><span class="abrir">Abrir ›</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MINHA MARCA -->
+    <section id="secao-marca" style="display:none">
       <h2>Minha Marca</h2>
+      <p class="sub-secao">Preencha uma vez: seu nome e sua cor passam a aparecer nas capas, nos textos prontos e em toda a sua área.</p>
       <div class="card">
-        <p style="font-size:.92rem;color:#4c5847">Preencha uma vez: seu nome e sua cor passam a aparecer nas capas, nos textos prontos e em toda a sua área.</p>
         <label>Nome da sua marca ou clínica</label><input type="text" id="f-marca" placeholder="Ex.: Nutri Ana Paula">
         <label>Seu nome</label><input type="text" id="f-nome">
         <label>Cor principal da sua marca</label><input type="color" id="f-cor" value="#1E5631">
         <label>Cidade / atendimento</label><input type="text" id="f-cidade" placeholder="Ex.: Florianópolis/SC e online">
         <label>WhatsApp (com DDD)</label><input type="text" id="f-whats" placeholder="Ex.: 48 99999-9999">
         <label>Instagram (@)</label><input type="text" id="f-insta" placeholder="Ex.: @nutri.anapaula">
-        <button class="btn verde" style="margin-top:16px" onclick="salvarMarca()">Salvar minha marca</button>
+        <button class="btn verde" style="margin-top:18px" onclick="salvarMarca()">Salvar minha marca</button>
       </div>
       <div class="card">
         <h3>Prévia das suas capas</h3>
-        <p style="font-size:.88rem;color:#66705f;margin-bottom:12px">Assim suas clientes veem os e-books: com a sua marca.</p>
-        <div class="grade-capas" id="previa-capas"></div>
+        <p style="font-size:.9rem;color:var(--muted);margin-bottom:6px">Assim suas clientes veem os e-books: com a sua marca.</p>
+        <div class="grade" id="previa-capas"></div>
       </div>
     </section>
 
+    <!-- E-BOOKS -->
     <section id="secao-ebooks" style="display:none">
       <h2>Biblioteca de E-books</h2>
-      <div class="grade-capas" id="lista-ebooks"></div>
+      <p class="sub-secao">Toque em um e-book para ver os detalhes e baixar o PDF com a sua marca.</p>
+      <div class="grade" id="lista-ebooks"></div>
     </section>
 
+    <!-- NOVIDADES -->
     <section id="secao-novidades" style="display:none">
       <h2>Novidades do Mês</h2>
+      <p class="sub-secao">Todo mês um pacote novo entra na sua biblioteca, sem você precisar fazer nada.</p>
       <div id="lista-novidades"></div>
     </section>
 
+    <!-- STORIES -->
     <section id="secao-stories" style="display:none">
       <h2>Stories prontos</h2>
-      <p style="color:#55604f;margin-bottom:14px">30 textos prontos, organizados por tema. Copie, cole no seu story e poste.</p>
-      <div id="lista-stories"></div>
+      <p class="sub-secao">30 textos prontos, organizados por tema. Copie, cole no seu story e poste.</p>
+      <div class="grade-textos" id="lista-stories"></div>
     </section>
 
+    <!-- POSTS -->
     <section id="secao-posts" style="display:none">
       <h2>Posts prontos</h2>
-      <p style="color:#55604f;margin-bottom:14px">12 posts com legenda completa e hashtags. O {nome} já entra substituído pela sua marca.</p>
-      <div id="lista-posts"></div>
+      <p class="sub-secao">12 posts com legenda completa e hashtags. O {nome} já entra substituído pela sua marca.</p>
+      <div class="grade-textos" id="lista-posts"></div>
     </section>
 
+    <!-- FUNIL -->
     <section id="secao-funil" style="display:none">
       <h2>Funil de WhatsApp</h2>
-      <p style="color:#55604f;margin-bottom:14px">A conversa completa para vender pelo WhatsApp: da boas-vindas à última chamada, com a sua marca no texto.</p>
-      <div id="lista-funil"></div>
+      <p class="sub-secao">A conversa completa para vender pelo WhatsApp: da boas-vindas à última chamada, com a sua marca no texto.</p>
+      <div class="grade-textos" id="lista-funil"></div>
     </section>
 
+    <!-- PEDIDOS -->
     <section id="secao-pedidos" style="display:none">
       <h2>Pedidos sob encomenda</h2>
+      <p class="sub-secao">Nossa equipe produz em até 5 dias úteis e entrega aqui na sua área, já com a sua marca.</p>
       <div class="card">
         <h3>Novo pedido</h3>
-        <p style="font-size:.9rem;color:#4c5847">Nossa equipe produz em até 5 dias úteis e entrega aqui na sua área, já com a sua marca. <span id="cota-texto"></span></p>
+        <p style="font-size:.92rem"><span id="cota-texto"></span></p>
         <label>Tipo de material</label>
         <select id="p-tipo">
           <option>E-book completo</option><option>Pack de stories</option>
@@ -120,16 +204,18 @@
         <label>Tema</label><input type="text" id="p-tema" placeholder="Ex.: SOP sem cortar carboidrato">
         <label>Público-alvo</label><input type="text" id="p-publico" placeholder="Ex.: mulheres de 30 a 45 anos">
         <label>Detalhes (opcional)</label><textarea id="p-detalhes" rows="3" placeholder="O que esse material precisa ter?"></textarea>
-        <button class="btn verde" style="margin-top:14px" onclick="enviarPedido()">Enviar pedido</button>
+        <button class="btn verde" style="margin-top:16px" onclick="enviarPedido()">Enviar pedido</button>
       </div>
       <div class="card">
         <h3>Meus pedidos</h3>
-        <div id="lista-pedidos"><p style="color:#66705f">Nenhum pedido ainda.</p></div>
+        <div id="lista-pedidos"><p style="color:var(--muted)">Nenhum pedido ainda.</p></div>
       </div>
     </section>
 
+    <!-- GUIA -->
     <section id="secao-guia" style="display:none">
       <h2>Guia Rápido — seu primeiro material no ar hoje</h2>
+      <p class="sub-secao">Cinco passos e você começa a vender ainda hoje.</p>
       <div class="card">
         <h3>Passo 1 · Monte sua marca (5 min)</h3>
         <p>Na aba Minha Marca, salve seu nome, sua cor e sua cidade. Tudo o que você copiar daqui em diante já sai com a sua identidade.</p>
@@ -152,11 +238,29 @@
       </div>
     </section>
 
+    <!-- PLANO -->
     <section id="secao-plano" style="display:none">
       <h2>Meu Plano</h2>
+      <p class="sub-secao">Os detalhes da sua assinatura.</p>
       <div class="card" id="card-plano"></div>
     </section>
   </main>
+</div>
+
+<!-- MODAL DE DETALHE DO E-BOOK -->
+<div class="modal-fundo" id="modal-ebook" onclick="if(event.target===this)fecharModal()">
+  <div class="modal">
+    <div class="topo-modal">
+      <img id="m-capa" alt="Capa do e-book">
+      <button class="fechar" onclick="fecharModal()" aria-label="Fechar">✕</button>
+    </div>
+    <div class="corpo">
+      <h2 id="m-titulo"></h2>
+      <p class="desc" id="m-desc"></p>
+      <div class="marca-previa"><span class="bolinha"></span><span>Este e-book sai com a marca <strong id="m-marca-nome"></strong> — é assim que suas clientes vão receber.</span></div>
+      <div id="m-acao"></div>
+    </div>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
