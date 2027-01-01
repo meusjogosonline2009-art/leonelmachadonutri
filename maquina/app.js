@@ -118,15 +118,34 @@ function capaCard(e) {
     "<div class='info'><h3>" + esc(e.titulo) + "</h3></div></div>";
 }
 
+/* ---------- Biblioteca agrupada por tema (fileiras estilo Netflix) ---------- */
+var ORDEM_GRUPOS = ["Caneta e GLP-1", "Glicemia, pressão e exames", "Marmitas e praticidade", "Intestino e digestão", "Mente, rotina e comportamento", "Mulher 40+, menopausa e 60+", "Família e crianças", "Proteína e cozinha prática", "Para a nutri: vender e atender"];
+function bibliotecaAgrupada() {
+  var html = "";
+  ORDEM_GRUPOS.forEach(function(g) {
+    var doGrupo = window.EBOOKS.filter(function(e){ return e.grupo === g; });
+    if (!doGrupo.length) return;
+    html += "<div class='cab-fileira'><h2>" + esc(g) + "</h2></div>" +
+      "<div class='fileira fileira-secao'>" + doGrupo.map(capaCard).join("") + "</div>";
+  });
+  // Qualquer título sem grupo conhecido entra no fim, sem sumir da biblioteca
+  var restantes = window.EBOOKS.filter(function(e){ return ORDEM_GRUPOS.indexOf(e.grupo) < 0; });
+  if (restantes.length) {
+    html += "<div class='cab-fileira'><h2>Mais títulos</h2></div>" +
+      "<div class='fileira fileira-secao'>" + restantes.map(capaCard).join("") + "</div>";
+  }
+  return html;
+}
+
 function renderTudo() {
   // Prévia de capas com a marca (Minha Marca)
   document.getElementById("previa-capas").innerHTML = window.EBOOKS.slice(0, 4).map(function(e){
     return "<div class='capa-card' onclick='abrirEbook(\"" + e.slug + "\")'><img alt='' src='" + (window.CAPAS[e.slug] || "") + "'><div class='info'><h3>" + esc(e.titulo) + "</h3><p>por " + esc(marca()) + "</p></div></div>";
   }).join("");
-  // Biblioteca (fileira da Início + grade completa)
+  // Biblioteca (fileira da Início + seção completa agrupada por tema)
   var cards = window.EBOOKS.map(capaCard).join("");
   document.getElementById("row-ebooks").innerHTML = cards;
-  document.getElementById("lista-ebooks").innerHTML = cards;
+  document.getElementById("lista-ebooks").innerHTML = bibliotecaAgrupada();
   // Stories (fileira + lista completa)
   document.getElementById("row-stories").innerHTML = window.STORIES.map(function(s){
     return "<div class='mini-card' onclick='ir(\"stories\")'><span class='pill'>" + esc(s.tema) + "</span><p>" + esc(s.texto) + "</p><span class='abrir'>Ver e copiar ›</span></div>";

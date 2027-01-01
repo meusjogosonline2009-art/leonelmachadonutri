@@ -66,6 +66,7 @@ p.sub{max-width:640px;color:var(--muted);margin-bottom:24px;font-size:1rem}
 .fileira{display:flex;gap:14px;overflow-x:auto;padding:14px 2px 20px;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:stretch}
 .fileira::-webkit-scrollbar{display:none}
 .fileira .capa-card{flex:0 0 auto;width:196px;scroll-snap-align:start}
+.fileira-secao{margin-bottom:10px}
 .seta{position:absolute;top:0;bottom:20px;width:46px;z-index:5;border:none;cursor:pointer;color:#fff;font-size:1.7rem;
   background:linear-gradient(90deg,rgba(11,18,12,.88),transparent);display:flex;align-items:center;justify-content:center;opacity:0;transition:.2s}
 .seta.dir{right:0;background:linear-gradient(-90deg,rgba(11,18,12,.88),transparent)}
