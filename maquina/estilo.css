@@ -15,7 +15,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'Inter',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--texto);line-height:1.55;-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--texto);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 h1,h2,h3,.logo,.preco{font-family:'Archivo','Inter',sans-serif}
 a{color:inherit}
 img{user-select:none}
@@ -31,12 +31,12 @@ img{user-select:none}
 .btn.pequeno{padding:9px 20px;font-size:.88rem}
 
 /* ---------- Topo (landing + app) ---------- */
-.topo{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;gap:26px;padding:14px 4%;
+.topo{position:fixed;top:0;left:0;right:0;width:100%;z-index:60;display:flex;align-items:center;gap:26px;padding:14px 4%;
   background:linear-gradient(180deg,rgba(5,8,6,.92) 0%,rgba(5,8,6,.65) 70%,transparent 100%);transition:background .3s}
-.logo{font-weight:900;font-size:1.06rem;letter-spacing:.6px;line-height:1.05;color:#fff;text-decoration:none;white-space:nowrap}
+.logo{font-weight:900;font-size:1.06rem;letter-spacing:.6px;line-height:1.05;color:#fff;text-decoration:none;white-space:nowrap;min-width:0}
 .logo span{color:var(--dourado2)}
 .logo small{display:block;font-family:'Inter',sans-serif;font-weight:600;font-size:.62rem;letter-spacing:2.2px;color:var(--muted)}
-.topo .entrar{margin-left:auto}
+.topo .entrar{margin-left:auto;white-space:nowrap;flex-shrink:0}
 
 /* ---------- HERO (landing) ---------- */
 .hero{position:relative;padding:158px 4% 90px;overflow:hidden;
@@ -48,7 +48,7 @@ img{user-select:none}
 .hero-conteudo{position:relative;z-index:2;max-width:680px}
 .hero .selo-hero{display:inline-block;background:rgba(201,162,39,.16);border:1px solid rgba(201,162,39,.55);color:var(--dourado2);
   font-weight:700;font-size:.74rem;letter-spacing:2px;padding:6px 14px;border-radius:999px;margin-bottom:20px;text-transform:uppercase}
-.hero h1{font-size:3rem;font-weight:900;line-height:1.06;letter-spacing:-.5px;margin-bottom:18px}
+.hero h1{font-size:clamp(1.95rem,3.4vw + 1.2rem,3rem);font-weight:900;line-height:1.08;letter-spacing:-.5px;margin-bottom:18px}
 .hero h1 em{font-style:normal;color:var(--dourado2)}
 .hero p{font-size:1.13rem;color:#D8E2D6;max-width:580px;margin-bottom:30px}
 .hero .acoes{display:flex;gap:12px;flex-wrap:wrap}
@@ -56,14 +56,14 @@ img{user-select:none}
   display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:86px 0 0;transform:rotate(0.001deg);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 26%),linear-gradient(180deg,#000 62%,transparent);
   -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 26%),linear-gradient(180deg,#000 62%,transparent);mask-composite:intersect;opacity:.85}
-.hero-capas img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;box-shadow:var(--sombra)}
+.hero-capas img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;box-shadow:var(--sombra);border:1px solid rgba(255,255,255,.16)}
 
 /* ---------- Seções / fileiras (landing) ---------- */
 section.bloco{padding:46px 4%;max-width:1460px;margin:0 auto;position:relative;z-index:2}
 h2.titulo{font-size:1.55rem;font-weight:800;letter-spacing:-.2px;margin-bottom:6px;color:#fff}
 p.sub{max-width:640px;color:var(--muted);margin-bottom:24px;font-size:1rem}
 .fileira-wrap{position:relative}
-.fileira{display:flex;gap:12px;overflow-x:auto;padding:14px 2px 20px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.fileira{display:flex;gap:14px;overflow-x:auto;padding:14px 2px 20px;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:stretch}
 .fileira::-webkit-scrollbar{display:none}
 .fileira .capa-card{flex:0 0 auto;width:196px;scroll-snap-align:start}
 .seta{position:absolute;top:0;bottom:20px;width:46px;z-index:5;border:none;cursor:pointer;color:#fff;font-size:1.7rem;
@@ -73,14 +73,16 @@ p.sub{max-width:640px;color:var(--muted);margin-bottom:24px;font-size:1rem}
 .fileira-wrap:hover .seta{opacity:1}
 
 /* ---------- Cards de capa (pôster) ---------- */
-.capa-card{background:var(--surface);border-radius:var(--raio);overflow:hidden;cursor:pointer;position:relative;
-  transition:transform .25s cubic-bezier(.2,.8,.3,1.2),box-shadow .25s;border:1px solid transparent}
+.capa-card{background:linear-gradient(180deg,var(--surface2),var(--surface));border-radius:var(--raio);overflow:hidden;cursor:pointer;position:relative;
+  transition:transform .25s cubic-bezier(.2,.8,.3,1.2),box-shadow .25s;border:1px solid rgba(255,255,255,.10);
+  padding:7px 7px 0;box-shadow:0 10px 26px rgba(0,0,0,.5);display:flex;flex-direction:column}
 .capa-card:hover{transform:scale(1.055);box-shadow:var(--sombra);border-color:rgba(201,162,39,.45);z-index:4}
-.capa-card img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;object-position:center}
-.capa-card .info{padding:10px 12px 12px}
+.capa-card img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;object-position:center;border-radius:8px;
+  border:1px solid rgba(0,0,0,.55);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.capa-card .info{padding:10px 5px 12px;background:linear-gradient(180deg,rgba(0,0,0,.30),rgba(0,0,0,0) 75%)}
 .capa-card h3{font-size:.94rem;font-weight:700;line-height:1.25;color:#fff}
 .capa-card p{font-size:.76rem;color:var(--muted);padding:2px 0 0}
-.capa-card .selo-card{position:absolute;top:8px;left:8px;z-index:3}
+.capa-card .selo-card{position:absolute;top:14px;left:14px;z-index:3}
 
 /* ---------- Benefícios ---------- */
 .beneficios{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
@@ -145,7 +147,7 @@ footer{border-top:1px solid var(--line);background:#070B08;color:var(--muted);te
 .hero-app .fundo::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,18,12,.88) 0%,transparent 46%),linear-gradient(90deg,rgba(11,18,12,.72) 22%,transparent 62%)}
 .hero-app .txt{position:relative;z-index:2;padding:34px;max-width:640px}
 .hero-app .eyebrow{display:inline-block;color:var(--dourado2);font-weight:800;font-size:.76rem;letter-spacing:2.4px;text-transform:uppercase;margin-bottom:12px}
-.hero-app h1{font-size:2.5rem;font-weight:900;line-height:1.05;letter-spacing:-.5px;margin-bottom:12px;color:#fff}
+.hero-app h1{font-size:clamp(1.55rem,3.6vw + .9rem,2.5rem);font-weight:900;line-height:1.05;letter-spacing:-.5px;margin-bottom:12px;color:#fff}
 .hero-app p{color:#D8E2D6;font-size:1.02rem;margin-bottom:22px;max-width:520px}
 .hero-app .marca-linha{font-size:.86rem;color:var(--muted);margin-top:14px}
 .hero-app .marca-linha strong{color:#fff}
@@ -253,13 +255,31 @@ select option{background:#16211A}
 
 /* ---------- Responsivo ---------- */
 @media(max-width:900px){
-  .hero-capas{display:none}
-  .hero{padding-top:126px}
-  .hero h1{font-size:2.15rem}
+  /* Hero mobile: texto primeiro, fileira de 3 pôsteres emoldurados abaixo dos botões */
+  .hero{display:flex;flex-direction:column;padding:118px 5% 52px}
+  .hero::after{height:64px}
+  .hero-conteudo{order:1}
+  .hero-capas{position:relative;order:2;top:auto;right:auto;width:100%;height:auto;z-index:2;
+    display:flex;gap:12px;padding:30px 0 0;opacity:1;transform:none;
+    -webkit-mask-image:none;mask-image:none}
+  .hero-capas img{flex:1 1 0;min-width:0;width:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;
+    border:1px solid rgba(255,255,255,.16);box-shadow:var(--sombra)}
+  .hero-capas img:nth-child(n+4){display:none}
+  .hero p{font-size:1rem;margin-bottom:24px}
   .hero-app{min-height:300px}
-  .hero-app h1{font-size:1.8rem}
   .hero-app .fundo img{width:100%;opacity:.5}
   .hero-app .txt{padding:24px}
+}
+@media(max-width:640px){
+  /* Topo compacto: logo em duas linhas + botão "Entrar" curto, sem vazar da tela */
+  .topo{gap:12px;padding:10px 16px}
+  .topo .logo{font-size:.84rem;letter-spacing:.3px;line-height:1.12}
+  .topo .logo span{display:block}
+  .topo .btn.pequeno{padding:9px 18px;font-size:.85rem}
+  .hero{padding-top:104px}
+  .hero .acoes .btn{padding:13px 22px;font-size:.95rem}
+  .barra-app .logo{font-size:.84rem;letter-spacing:.3px;line-height:1.12}
+  .barra-app .logo span{display:block}
 }
 @media(max-width:760px){
   .barra-app{flex-wrap:wrap;gap:8px;padding:10px 4%}
