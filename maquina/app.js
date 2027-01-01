@@ -63,6 +63,7 @@ async function iniciar(user) {
   document.getElementById("tela-painel").style.display = "block";
   aplicarPerfil();
   renderTudo();
+  checarGuiaDestaque();
   ir("inicio");
   carregarBucket(); carregarNovidades(); carregarPedidos();
 }
@@ -132,7 +133,7 @@ function renderTudo() {
   }).join("");
   document.getElementById("lista-stories").innerHTML = window.STORIES.map(function(s, i){
     return "<div class='card'><span class='pill'>" + esc(s.tema) + "</span><div class='texto-copia' id='story-" + i + "'>" + esc(s.texto) + "</div>" +
-      "<button class='btn verde pequeno' onclick='copiar(\"story-" + i + "\")'>Copiar texto</button></div>";
+      "<button class='btn verde pequeno' onclick='copiar(\"story-" + i + "\",this)'>Copiar texto</button></div>";
   }).join("");
   // Posts (fileira + lista completa)
   document.getElementById("row-posts").innerHTML = window.POSTS.map(function(p){
@@ -140,7 +141,7 @@ function renderTudo() {
   }).join("");
   document.getElementById("lista-posts").innerHTML = window.POSTS.map(function(p, i){
     return "<div class='card'><h3>" + esc(p.titulo) + "</h3><div class='texto-copia' id='post-" + i + "'>" + esc(comNome(p.legenda)) + "</div>" +
-      "<button class='btn verde pequeno' onclick='copiar(\"post-" + i + "\")'>Copiar legenda</button></div>";
+      "<button class='btn verde pequeno' onclick='copiar(\"post-" + i + "\",this)'>Copiar legenda</button></div>";
   }).join("");
   // Funil (fileira + lista completa)
   document.getElementById("row-funil").innerHTML = window.FUNIL.map(function(f){
@@ -148,7 +149,7 @@ function renderTudo() {
   }).join("");
   document.getElementById("lista-funil").innerHTML = window.FUNIL.map(function(f, i){
     return "<div class='card'><span class='pill dourada'>" + esc(f.etapa) + "</span><div class='texto-copia' id='funil-" + i + "'>" + esc(comNome(f.texto)) + "</div>" +
-      "<button class='btn verde pequeno' onclick='copiar(\"funil-" + i + "\")'>Copiar mensagem</button></div>";
+      "<button class='btn verde pequeno' onclick='copiar(\"funil-" + i + "\",this)'>Copiar mensagem</button></div>";
   }).join("");
   pintarHeroMarca();
 }
@@ -199,10 +200,26 @@ function fecharModal() {
 }
 document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") fecharModal(); });
 
-function copiar(id) {
+function copiar(id, btn) {
   var t = document.getElementById(id).textContent;
-  if (navigator.clipboard) navigator.clipboard.writeText(t);
-  msg("painel-msg", "Texto copiado! É só colar onde você vai postar/enviar. 💚", true);
+  function feito() {
+    if (btn) {
+      var original = btn.textContent;
+      btn.textContent = "Copiado! ✓"; btn.classList.add("copiado");
+      setTimeout(function(){ btn.textContent = original; btn.classList.remove("copiado"); }, 1800);
+    }
+    msg("painel-msg", "Texto copiado! É só colar onde você vai postar/enviar. 💚", true);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(feito, function(){ copiaManual(t); feito(); });
+  } else { copiaManual(t); feito(); }
+}
+function copiaManual(t) {
+  var ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
 }
 
 async function baixar(slug) {
@@ -242,13 +259,37 @@ function cotaMax() { return perfil.plano === "vitalicio" ? 2 : 1; }
 async function carregarPedidos() {
   var r = await sb.from("pedidos").select("*").eq("user_id", usuario.id).order("created_at", { ascending: false });
   var el = document.getElementById("lista-pedidos");
+  var row = document.getElementById("row-pedidos");
   var lista = (r.data || []);
   var agora = new Date();
   var doMes = lista.filter(function(p){ var d = new Date(p.created_at); return d.getMonth() === agora.getMonth() && d.getFullYear() === agora.getFullYear(); }).length;
   var restam = Math.max(0, cotaMax() - doMes);
+  window.restamPedidos = restam;
   document.getElementById("cota-texto").textContent = "Você ainda tem " + restam + " pedido(s) neste mês (plano " + (perfil.plano === "vitalicio" ? "Vitalício: 2/mês" : "Mensal: 1/mês") + ").";
-  if (!lista.length) { el.innerHTML = "<p style='color:var(--muted)'>Nenhum pedido ainda.</p>"; return; }
+  // Cadeado: cota do mês esgotada → formulário vira convite (upgrade ou renovação)
+  var form = document.getElementById("form-pedido");
+  var lock = document.getElementById("pedido-bloqueado");
+  if (restam <= 0) {
+    form.style.display = "none"; lock.style.display = "block";
+    lock.innerHTML = "<div class='lock'>🔒</div>" +
+      (perfil.plano === "vitalicio"
+        ? "<h3>Você já usou seus 2 pedidos deste mês</h3><p>Sua cota renova no dia 1º do próximo mês. Enquanto isso, sua biblioteca e os pacotes mensais continuam chegando normalmente.</p>"
+        : "<h3>Sua cota deste mês acabou</h3><p>No plano Mensal você tem 1 pedido por mês. No <strong style='color:#fff'>Vitalício</strong> são 2 pedidos por mês, a biblioteca é sua para sempre e você nunca mais paga mensalidade.</p><button class='btn' onclick='ir(\"plano\")'>Quero o Vitalício — R$ 399 único</button>");
+  } else {
+    form.style.display = "block"; lock.style.display = "none";
+  }
   var nomes = { recebido: "📥 Recebido", producao: "🛠️ Em produção", entregue: "✅ Entregue" };
+  // Fileira "Seus Pedidos" na Início
+  if (!lista.length) {
+    row.innerHTML = "<div class='mini-card' onclick='ir(\"pedidos\")'><h3>🛠️ Nenhum pedido ainda</h3><p>Você ainda não fez pedidos — peça seu primeiro material sob encomenda, do tema que seu público mais pede.</p><span class='abrir'>Fazer meu primeiro pedido ›</span></div>";
+    el.innerHTML = "<p style='color:var(--muted)'>Nenhum pedido ainda.</p>";
+    return;
+  }
+  row.innerHTML = lista.map(function(p){
+    var link = p.arquivo_url ? "<br><a href='" + esc(p.arquivo_url) + "' target='_blank' onclick='event.stopPropagation()'>Baixar material</a>" : "";
+    return "<div class='mini-card pedido-card' onclick='ir(\"pedidos\")'><span class='pill'>" + esc(p.tipo) + "</span><h3>" + esc(p.tema) + "</h3>" +
+      "<span class='status'>" + (nomes[p.status] || p.status) + "</span><p>" + new Date(p.created_at).toLocaleDateString("pt-BR") + link + "</p></div>";
+  }).join("");
   el.innerHTML = lista.map(function(p){
     var botao = p.arquivo_url ? " · <a href='" + esc(p.arquivo_url) + "' target='_blank'>baixar material</a>" : "";
     return "<div class='pedido-item'><strong>" + esc(p.tipo) + " — " + esc(p.tema) + "</strong><br>" +
@@ -257,6 +298,10 @@ async function carregarPedidos() {
 }
 
 async function enviarPedido() {
+  if (typeof window.restamPedidos === "number" && window.restamPedidos <= 0) {
+    msg("painel-msg", "Sua cota de pedidos deste mês acabou. No Vitalício são 2 por mês — veja em Meu Plano.", false);
+    return;
+  }
   var tema = document.getElementById("p-tema").value.trim();
   if (!tema) { msg("painel-msg", "Me conta o tema do material que você quer encomendar.", false); return; }
   var dados = {
@@ -273,7 +318,19 @@ async function enviarPedido() {
   carregarPedidos();
 }
 
+function checarGuiaDestaque() {
+  var el = document.getElementById("guia-destaque");
+  if (!el) return;
+  var visto = false;
+  try { visto = !!localStorage.getItem("maquinaGuiaVisto"); } catch (e) {}
+  el.style.display = visto ? "none" : "flex";
+}
+
 function ir(secao) {
+  if (secao === "guia") {
+    try { localStorage.setItem("maquinaGuiaVisto", "1"); } catch (e) {}
+    checarGuiaDestaque();
+  }
   ["inicio","marca","ebooks","novidades","stories","posts","funil","pedidos","guia","plano"].forEach(function(s){
     document.getElementById("secao-" + s).style.display = s === secao ? "block" : "none";
   });

@@ -78,6 +78,14 @@
         </div>
       </div>
 
+      <div class="guia-destaque" id="guia-destaque" style="display:none">
+        <div class="txt">
+          <h3>🧭 Novo por aqui? Comece pelo Guia Rápido</h3>
+          <p>Em 5 passos você monta sua marca, escolhe o primeiro e-book e faz sua primeira divulgação — hoje mesmo.</p>
+        </div>
+        <button class="btn" onclick="ir('guia')">Começar agora</button>
+      </div>
+
       <div class="secao-fileira">
         <div class="cab-fileira"><h2>Novidades do Mês</h2><button class="ver-tudo" onclick="ir('novidades')">Ver tudo ›</button></div>
         <div class="fileira-wrap">
@@ -120,6 +128,15 @@
           <button class="seta esq" onclick="rolar('row-funil',-1)" aria-label="Anterior">‹</button>
           <div class="fileira" id="row-funil"></div>
           <button class="seta dir" onclick="rolar('row-funil',1)" aria-label="Próximo">›</button>
+        </div>
+      </div>
+
+      <div class="secao-fileira">
+        <div class="cab-fileira"><h2>Seus Pedidos</h2><button class="ver-tudo" onclick="ir('pedidos')">Ver tudo ›</button></div>
+        <div class="fileira-wrap">
+          <button class="seta esq" onclick="rolar('row-pedidos',-1)" aria-label="Anterior">‹</button>
+          <div class="fileira" id="row-pedidos"></div>
+          <button class="seta dir" onclick="rolar('row-pedidos',1)" aria-label="Próximo">›</button>
         </div>
       </div>
 
@@ -196,15 +213,18 @@
       <div class="card">
         <h3>Novo pedido</h3>
         <p style="font-size:.92rem"><span id="cota-texto"></span></p>
-        <label>Tipo de material</label>
-        <select id="p-tipo">
-          <option>E-book completo</option><option>Pack de stories</option>
-          <option>Pack de posts</option><option>Funil de WhatsApp</option>
-        </select>
-        <label>Tema</label><input type="text" id="p-tema" placeholder="Ex.: SOP sem cortar carboidrato">
-        <label>Público-alvo</label><input type="text" id="p-publico" placeholder="Ex.: mulheres de 30 a 45 anos">
-        <label>Detalhes (opcional)</label><textarea id="p-detalhes" rows="3" placeholder="O que esse material precisa ter?"></textarea>
-        <button class="btn verde" style="margin-top:16px" onclick="enviarPedido()">Enviar pedido</button>
+        <div id="form-pedido">
+          <label>Tipo de material</label>
+          <select id="p-tipo">
+            <option>E-book completo</option><option>Pack de stories</option>
+            <option>Pack de posts</option><option>Funil de WhatsApp</option>
+          </select>
+          <label>Tema</label><input type="text" id="p-tema" placeholder="Ex.: SOP sem cortar carboidrato">
+          <label>Público-alvo</label><input type="text" id="p-publico" placeholder="Ex.: mulheres de 30 a 45 anos">
+          <label>Detalhes (opcional)</label><textarea id="p-detalhes" rows="3" placeholder="O que esse material precisa ter?"></textarea>
+          <button class="btn verde" style="margin-top:16px" onclick="enviarPedido()">Enviar pedido</button>
+        </div>
+        <div id="pedido-bloqueado" class="cadeado" style="display:none"></div>
       </div>
       <div class="card">
         <h3>Meus pedidos</h3>
