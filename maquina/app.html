@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Área de membros — Máquina de E-books do Nutri</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<!-- LOGIN / CADASTRO -->
+<div id="tela-auth" class="auth-wrap" style="display:none">
+  <div style="text-align:center;margin-bottom:18px">
+    <strong style="color:var(--verde);font-size:1.15rem">MÁQUINA DE E-BOOKS <span style="color:var(--dourado)">DO NUTRI</span></strong>
+    <p style="color:#66705f;font-size:.9rem">Entre na sua área ou crie sua conta para começar.</p>
+  </div>
+  <div class="card">
+    <div id="auth-msg" class="msg"></div>
+    <div class="abas">
+      <button id="aba-entrar" class="ativo" onclick="mostrarAba('entrar')">Entrar</button>
+      <button id="aba-cadastrar" onclick="mostrarAba('cadastrar')">Criar conta</button>
+    </div>
+    <div id="form-entrar">
+      <label>E-mail</label><input type="email" id="login-email" autocomplete="email">
+      <label>Senha</label><input type="password" id="login-senha" autocomplete="current-password">
+      <button class="btn verde" style="width:100%;margin-top:18px" onclick="entrar()">Entrar na minha área</button>
+    </div>
+    <div id="form-cadastrar" style="display:none">
+      <label>Seu nome</label><input type="text" id="cad-nome" autocomplete="name">
+      <label>E-mail</label><input type="email" id="cad-email" autocomplete="email">
+      <label>Senha</label><input type="password" id="cad-senha" autocomplete="new-password">
+      <label>Plano</label>
+      <select id="cad-plano">
+        <option value="vitalicio">Vitalício — R$ 399 único</option>
+        <option value="mensal">Mensal — R$ 99/mês</option>
+      </select>
+      <button class="btn" style="width:100%;margin-top:18px" onclick="cadastrar()">Criar minha conta</button>
+      <p style="font-size:.8rem;color:#66705f;margin-top:10px">Ao criar a conta, sua área é liberada na hora para você montar sua marca. A confirmação do pagamento é feita na etapa seguinte.</p>
+    </div>
+  </div>
+  <p style="text-align:center"><a href="index.html">← Voltar para a página inicial</a></p>
+</div>
+
+<!-- ÁREA DE MEMBROS -->
+<div id="tela-painel" class="painel" style="display:none">
+  <nav class="menu">
+    <div class="marca-nome" id="menu-marca">Minha Marca</div>
+    <div class="marca-plano" id="menu-plano"></div>
+    <button data-secao="marca" class="ativo" onclick="ir('marca')">🎨 Minha Marca</button>
+    <button data-secao="ebooks" onclick="ir('ebooks')">📚 E-books</button>
+    <button data-secao="novidades" onclick="ir('novidades')">✨ Novidades do Mês</button>
+    <button data-secao="stories" onclick="ir('stories')">📱 Stories prontos</button>
+    <button data-secao="posts" onclick="ir('posts')">📝 Posts prontos</button>
+    <button data-secao="funil" onclick="ir('funil')">💬 Funil de WhatsApp</button>
+    <button data-secao="pedidos" onclick="ir('pedidos')">🛠️ Pedidos</button>
+    <button data-secao="guia" onclick="ir('guia')">🧭 Guia Rápido</button>
+    <button data-secao="plano" onclick="ir('plano')">⭐ Meu Plano</button>
+    <button class="sair" onclick="sair()">Sair da conta</button>
+  </nav>
+  <main class="conteudo">
+    <div id="painel-msg" class="msg"></div>
+
+    <section id="secao-marca">
+      <h2>Minha Marca</h2>
+      <div class="card">
+        <p style="font-size:.92rem;color:#4c5847">Preencha uma vez: seu nome e sua cor passam a aparecer nas capas, nos textos prontos e em toda a sua área.</p>
+        <label>Nome da sua marca ou clínica</label><input type="text" id="f-marca" placeholder="Ex.: Nutri Ana Paula">
+        <label>Seu nome</label><input type="text" id="f-nome">
+        <label>Cor principal da sua marca</label><input type="color" id="f-cor" value="#1E5631">
+        <label>Cidade / atendimento</label><input type="text" id="f-cidade" placeholder="Ex.: Florianópolis/SC e online">
+        <label>WhatsApp (com DDD)</label><input type="text" id="f-whats" placeholder="Ex.: 48 99999-9999">
+        <label>Instagram (@)</label><input type="text" id="f-insta" placeholder="Ex.: @nutri.anapaula">
+        <button class="btn verde" style="margin-top:16px" onclick="salvarMarca()">Salvar minha marca</button>
+      </div>
+      <div class="card">
+        <h3>Prévia das suas capas</h3>
+        <p style="font-size:.88rem;color:#66705f;margin-bottom:12px">Assim suas clientes veem os e-books: com a sua marca.</p>
+        <div class="grade-capas" id="previa-capas"></div>
+      </div>
+    </section>
+
+    <section id="secao-ebooks" style="display:none">
+      <h2>Biblioteca de E-books</h2>
+      <div class="grade-capas" id="lista-ebooks"></div>
+    </section>
+
+    <section id="secao-novidades" style="display:none">
+      <h2>Novidades do Mês</h2>
+      <div id="lista-novidades"></div>
+    </section>
+
+    <section id="secao-stories" style="display:none">
+      <h2>Stories prontos</h2>
+      <p style="color:#55604f;margin-bottom:14px">30 textos prontos, organizados por tema. Copie, cole no seu story e poste.</p>
+      <div id="lista-stories"></div>
+    </section>
+
+    <section id="secao-posts" style="display:none">
+      <h2>Posts prontos</h2>
+      <p style="color:#55604f;margin-bottom:14px">12 posts com legenda completa e hashtags. O {nome} já entra substituído pela sua marca.</p>
+      <div id="lista-posts"></div>
+    </section>
+
+    <section id="secao-funil" style="display:none">
+      <h2>Funil de WhatsApp</h2>
+      <p style="color:#55604f;margin-bottom:14px">A conversa completa para vender pelo WhatsApp: da boas-vindas à última chamada, com a sua marca no texto.</p>
+      <div id="lista-funil"></div>
+    </section>
+
+    <section id="secao-pedidos" style="display:none">
+      <h2>Pedidos sob encomenda</h2>
+      <div class="card">
+        <h3>Novo pedido</h3>
+        <p style="font-size:.9rem;color:#4c5847">Nossa equipe produz em até 5 dias úteis e entrega aqui na sua área, já com a sua marca. <span id="cota-texto"></span></p>
+        <label>Tipo de material</label>
+        <select id="p-tipo">
+          <option>E-book completo</option><option>Pack de stories</option>
+          <option>Pack de posts</option><option>Funil de WhatsApp</option>
+        </select>
+        <label>Tema</label><input type="text" id="p-tema" placeholder="Ex.: SOP sem cortar carboidrato">
+        <label>Público-alvo</label><input type="text" id="p-publico" placeholder="Ex.: mulheres de 30 a 45 anos">
+        <label>Detalhes (opcional)</label><textarea id="p-detalhes" rows="3" placeholder="O que esse material precisa ter?"></textarea>
+        <button class="btn verde" style="margin-top:14px" onclick="enviarPedido()">Enviar pedido</button>
+      </div>
+      <div class="card">
+        <h3>Meus pedidos</h3>
+        <div id="lista-pedidos"><p style="color:#66705f">Nenhum pedido ainda.</p></div>
+      </div>
+    </section>
+
+    <section id="secao-guia" style="display:none">
+      <h2>Guia Rápido — seu primeiro material no ar hoje</h2>
+      <div class="card">
+        <h3>Passo 1 · Monte sua marca (5 min)</h3>
+        <p>Na aba Minha Marca, salve seu nome, sua cor e sua cidade. Tudo o que você copiar daqui em diante já sai com a sua identidade.</p>
+      </div>
+      <div class="card">
+        <h3>Passo 2 · Escolha o primeiro e-book (10 min)</h3>
+        <p>Comece pelo tema que suas seguidoras mais pedem. Baixe o PDF na biblioteca (os arquivos estão em produção final e entram aqui em sequência — enquanto isso, use os textos de divulgação para aquecer o público).</p>
+      </div>
+      <div class="card">
+        <h3>Passo 3 · Aqueça o público (3 dias)</h3>
+        <p>Poste 1 story por dia da aba Stories prontos sobre o tema do e-book escolhido. No terceiro dia, publique o post completo da aba Posts prontos.</p>
+      </div>
+      <div class="card">
+        <h3>Passo 4 · Venda pelo WhatsApp</h3>
+        <p>Use o Funil de WhatsApp na ordem: boas-vindas → amostra → oferta → follow-ups → última chamada. É a conversa que transforma seguidora em cliente.</p>
+      </div>
+      <div class="card">
+        <h3>Passo 5 · Peça o próximo tema</h3>
+        <p>Na aba Pedidos, encomende o material do tema que seu público mais pede. Todo mês, confira também as Novidades: pacote novo, sem você precisar fazer nada.</p>
+      </div>
+    </section>
+
+    <section id="secao-plano" style="display:none">
+      <h2>Meu Plano</h2>
+      <div class="card" id="card-plano"></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="capas.js"></script>
+<script src="conteudo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
