@@ -151,7 +151,76 @@ function renderTudo() {
     return "<div class='card'><span class='pill dourada'>" + esc(f.etapa) + "</span><div class='texto-copia' id='funil-" + i + "'>" + esc(comNome(f.texto)) + "</div>" +
       "<button class='btn verde pequeno' onclick='copiar(\"funil-" + i + "\",this)'>Copiar mensagem</button></div>";
   }).join("");
+  // Kit de Consultório (biblioteca por queixa, com selo de entrega ao paciente)
+  renderKit();
+  // Calendário de postagem (Stories e Posts)
+  var cal = calendarioHTML();
+  var cs = document.getElementById("calendario-stories"); if (cs) cs.innerHTML = cal;
+  var cp = document.getElementById("calendario-posts"); if (cp) cp.innerHTML = cal;
   pintarHeroMarca();
+}
+
+/* ---------- Kit de Consultório ---------- */
+function kitCard(e) {
+  var selo = temPdf(e)
+    ? "<span class='pill dourada selo-card'>PDF pronto</span>"
+    : "<span class='pill producao selo-card'>PDF em produção</span>";
+  return "<div class='capa-card' onclick='abrirEbook(\"" + e.slug + "\")'>" + selo +
+    "<img alt='Capa " + esc(e.titulo) + "' src='" + (window.CAPAS[e.slug] || "") + "'>" +
+    "<div class='info'><h3>" + esc(e.titulo) + "</h3><p>🩺 Pode entregar ao paciente</p></div></div>";
+}
+function renderKit() {
+  var el = document.getElementById("kit-grupos");
+  if (!el || !window.KIT_CONSULTORIO) return;
+  var porSlug = {};
+  window.EBOOKS.forEach(function(e){ porSlug[e.slug] = e; });
+  el.innerHTML = window.KIT_CONSULTORIO.map(function(g){
+    var cards = g.slugs.map(function(s){ return porSlug[s] ? kitCard(porSlug[s]) : ""; }).join("");
+    return "<div class='kit-grupo'><h3>" + esc(g.grupo) + "</h3><div class='grade'>" + cards + "</div></div>";
+  }).join("");
+}
+
+/* ---------- Calendário de postagem ---------- */
+function calendarioHTML() {
+  var semanas = [
+    { nome: "Semana 1 · Glicemia", dias: [
+      ["Segunda", "Story do pack Glicemia (ordem dos alimentos)"],
+      ["Terça", "Post pronto: “A ordem que você come muda sua glicemia”"],
+      ["Quarta", "Story de rotina: monte seu almoço em voz alta"],
+      ["Quinta", "Story do pack Glicemia (caminhada pós-almoço)"],
+      ["Sexta", "Story-convite + follow-up do funil pra quem respondeu"]
+    ]},
+    { nome: "Semana 2 · Marmitas", dias: [
+      ["Segunda", "Story do pack Marmitas (sistema 2+2+1)"],
+      ["Terça", "Post pronto: “Marmita da semana em 2 horas”"],
+      ["Quarta", "Story de rotina: bastidor do mercado ou da feira"],
+      ["Quinta", "Story do pack Marmitas (erro nº 1 de quem começa)"],
+      ["Sexta", "Story-convite + mensagem da Semana 2 da sequência de 4 semanas"]
+    ]},
+    { nome: "Semana 3 · Caneta", dias: [
+      ["Segunda", "Story do pack Caneta (proteína primeiro)"],
+      ["Terça", "Post pronto: “Usa caneta? As 4 regras de alimentação”"],
+      ["Quarta", "Story de rotina: o que você ouviu hoje no consultório"],
+      ["Quinta", "Story do pack Caneta (intestino preso)"],
+      ["Sexta", "Story-convite + follow-up do funil"]
+    ]},
+    { nome: "Semana 4 · Pressão, intestino e 40+", dias: [
+      ["Segunda", "Story do pack Pressão Alta (sal de ervas) ou Fermentados"],
+      ["Terça", "Post pronto: “Pressão alta: 7 trocas” ou “Depois dos 40”"],
+      ["Quarta", "Story de rotina: feche o dia com uma frase de acolhimento"],
+      ["Quinta", "Story do pack Depois dos 40 (feijão sem inchar / doce planejado)"],
+      ["Sexta", "Story-convite + mensagem da Semana 4 da sequência de 4 semanas"]
+    ]}
+  ];
+  var html = "<div class='card calendario-card'><h3>📅 Calendário do mês — sua constância pronta</h3>" +
+    "<p>Conteúdo do mês inteiro em uma tarde: 30 stories e 12 posts prontos, com o dia de cada um já marcado no calendário. Feito pra sua rotina de consultório: copiar, colar, postar. Dez minutos e o perfil continua vivo.</p>" +
+    "<div class='cal-grid'>" + semanas.map(function(s){
+      var linhas = s.dias.filter(function(d){ return d[1]; }).map(function(d){
+        return "<div class='cal-linha'><span class='cal-dia'>" + d[0] + "</span><span>" + d[1] + "</span></div>";
+      }).join("");
+      return "<div class='cal-semana'><h4>" + s.nome + "</h4>" + linhas + "</div>";
+    }).join("") + "</div></div>";
+  return html;
 }
 
 /* ---------- Hero (pacote do mês) ---------- */
@@ -331,7 +400,7 @@ function ir(secao) {
     try { localStorage.setItem("maquinaGuiaVisto", "1"); } catch (e) {}
     checarGuiaDestaque();
   }
-  ["inicio","marca","ebooks","novidades","stories","posts","funil","pedidos","guia","plano"].forEach(function(s){
+  ["inicio","marca","ebooks","novidades","stories","posts","funil","pedidos","guia","plano","kit","cfn","cobrar","mensagens"].forEach(function(s){
     document.getElementById("secao-" + s).style.display = s === secao ? "block" : "none";
   });
   document.querySelectorAll(".barra-app nav button[data-secao]").forEach(function(b){

@@ -238,6 +238,42 @@ select option{background:#16211A}
 .pedido-card .status{font-size:.8rem;font-weight:700}
 .pedido-card a{color:var(--dourado2);font-weight:700;font-size:.84rem}
 
+/* ---------- Selo CFN (Stories / Posts / Funil) ---------- */
+.selo-cfn{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(46,125,50,.16);border:1px solid rgba(46,125,50,.55);
+  border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:.88rem;color:#CDEBCB}
+.selo-cfn strong{color:#fff;white-space:nowrap}
+.selo-cfn span{color:#B9D8B4}
+
+/* ---------- Guia CFN (pode × não pode) ---------- */
+.cfn-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cfn-grid ul{list-style:none;margin-top:4px}
+.cfn-grid li{padding:8px 0 8px 4px;border-bottom:1px solid var(--line);color:#C9D6C9;font-size:.93rem}
+.cfn-grid li:last-child{border-bottom:none}
+.cfn-grid li strong{color:#fff}
+.cfn-pode{border-color:rgba(46,125,50,.55)!important}
+.cfn-nao{border-color:rgba(190,70,70,.5)!important}
+@media(max-width:760px){.cfn-grid{grid-template-columns:1fr}}
+
+/* ---------- Quanto cobrar ---------- */
+.preco-linha{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.preco-linha:last-child{border-bottom:none}
+.preco-linha strong{color:#fff;display:block;font-size:.98rem}
+.preco-linha small{color:var(--muted);font-size:.82rem;display:block;margin-top:2px}
+.preco-valor{font-family:'Archivo',sans-serif;font-weight:900;font-size:1.25rem;color:var(--dourado2);white-space:nowrap}
+
+/* ---------- Kit de Consultório ---------- */
+.kit-grupo{margin-bottom:30px}
+.kit-grupo h3{font-size:1.15rem;color:#fff;margin-bottom:2px}
+
+/* ---------- Calendário de postagem ---------- */
+.calendario-card{margin-bottom:22px}
+.cal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
+.cal-semana{background:#0D140E;border:1px solid var(--line);border-radius:12px;padding:16px}
+.cal-semana h4{font-family:'Archivo',sans-serif;color:var(--dourado2);font-size:.98rem;margin-bottom:10px}
+.cal-linha{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:.86rem;color:#C9D6C9}
+.cal-linha:last-child{border-bottom:none}
+.cal-dia{flex:0 0 52px;font-weight:700;color:#fff;font-size:.8rem;text-transform:uppercase;letter-spacing:.4px;padding-top:1px}
+
 /* ---------- LOGIN / CADASTRO (estilo Netflix) ---------- */
 .auth-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:110px 18px 40px;position:relative;
   background:radial-gradient(900px 500px at 85% -10%,rgba(201,162,39,.16),transparent 60%),radial-gradient(1000px 620px at 5% 0%,rgba(30,86,49,.5),transparent 60%),var(--bg)}

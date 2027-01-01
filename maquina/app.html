@@ -80,8 +80,8 @@
 
       <div class="guia-destaque" id="guia-destaque" style="display:none">
         <div class="txt">
-          <h3>🧭 Novo por aqui? Comece pelo Guia Rápido</h3>
-          <p>Em 5 passos você monta sua marca, escolhe o primeiro e-book e faz sua primeira divulgação — hoje mesmo.</p>
+          <h3>🧭 Bem-vinda à sua máquina</h3>
+          <p>Você não precisa criar nada do zero nem ser “a nutri do Instagram”. Precisa só de 20 minutos hoje: escolha um e-book, aplique sua marca e compartilhe o primeiro story. O resto a gente constrói junto, um mês de cada vez.</p>
         </div>
         <button class="btn" onclick="ir('guia')">Começar agora</button>
       </div>
@@ -147,6 +147,10 @@
           <div class="mini-card" onclick="ir('plano')"><h3>⭐ Meu Plano</h3><p>Veja o que o seu plano inclui e seus pedidos por mês.</p><span class="abrir">Abrir ›</span></div>
           <div class="mini-card" onclick="ir('pedidos')"><h3>🛠️ Pedidos sob encomenda</h3><p>Peça um tema específico e nossa equipe produz para você.</p><span class="abrir">Abrir ›</span></div>
           <div class="mini-card" onclick="ir('marca')"><h3>🎨 Minha Marca</h3><p>Nome, cor e cidade: sua identidade em todos os materiais.</p><span class="abrir">Abrir ›</span></div>
+          <div class="mini-card" onclick="ir('kit')"><h3>🩺 Kit de Consultório</h3><p>A biblioteca organizada por queixa, pra entregar ao paciente na consulta.</p><span class="abrir">Abrir ›</span></div>
+          <div class="mini-card" onclick="ir('cfn')"><h3>⚖️ Pode postar? Guia do CFN</h3><p>O que pode e o que não pode postar, em linguagem simples.</p><span class="abrir">Abrir ›</span></div>
+          <div class="mini-card" onclick="ir('cobrar')"><h3>💰 Quanto cobrar</h3><p>Tabela de preços sugeridos pra cada e-book da sua biblioteca.</p><span class="abrir">Abrir ›</span></div>
+          <div class="mini-card" onclick="ir('mensagens')"><h3>💌 Mensagens pro paciente voltar</h3><p>Check-in, lembrete de retorno e reativação prontos pra copiar.</p><span class="abrir">Abrir ›</span></div>
         </div>
       </div>
     </section>
@@ -188,22 +192,107 @@
     <!-- STORIES -->
     <section id="secao-stories" style="display:none">
       <h2>Stories prontos</h2>
-      <p class="sub-secao">30 textos prontos, organizados por tema. Copie, cole no seu story e poste.</p>
+      <p class="sub-secao">Textos prontos, organizados por tema. Copie, cole no seu story e poste.</p>
+      <div class="selo-cfn"><strong>✓ Textos dentro das regras do CFN</strong><span>Cada texto já nasce dentro das regras do Conselho: sem antes e depois, sem promessa de resultado, sem preço como propaganda. Você posta sem medo.</span></div>
+      <div id="calendario-stories"></div>
       <div class="grade-textos" id="lista-stories"></div>
     </section>
 
     <!-- POSTS -->
     <section id="secao-posts" style="display:none">
       <h2>Posts prontos</h2>
-      <p class="sub-secao">12 posts com legenda completa e hashtags. O {nome} já entra substituído pela sua marca.</p>
+      <p class="sub-secao">Posts com legenda completa e hashtags. O {nome} já entra substituído pela sua marca.</p>
+      <div class="selo-cfn"><strong>✓ Textos dentro das regras do CFN</strong><span>Cada texto já nasce dentro das regras do Conselho: sem antes e depois, sem promessa de resultado, sem preço como propaganda. Você posta sem medo.</span></div>
+      <div id="calendario-posts"></div>
       <div class="grade-textos" id="lista-posts"></div>
     </section>
 
     <!-- FUNIL -->
     <section id="secao-funil" style="display:none">
       <h2>Funil de WhatsApp</h2>
-      <p class="sub-secao">A conversa completa para vender pelo WhatsApp: da boas-vindas à última chamada, com a sua marca no texto.</p>
+      <p class="sub-secao">A conversa completa para vender pelo WhatsApp: da boas-vindas à última chamada, com a sua marca no texto. Inclui a etapa da amostra pra consulta e a sequência de 4 semanas pra sua lista de transmissão.</p>
+      <div class="selo-cfn"><strong>✓ Textos dentro das regras do CFN</strong><span>Cada texto já nasce dentro das regras do Conselho: sem antes e depois, sem promessa de resultado, sem preço como propaganda. Você posta sem medo.</span></div>
       <div class="grade-textos" id="lista-funil"></div>
+    </section>
+
+    <!-- KIT DE CONSULTÓRIO -->
+    <section id="secao-kit" style="display:none">
+      <h2>Kit de Consultório</h2>
+      <p class="sub-secao">Os mesmos guias que você vende, você entrega na consulta: material bonito, com a sua marca, no lugar da folha impressa às pressas. Aqui eles estão organizados por queixa do paciente — é só tocar e baixar.</p>
+      <div id="kit-grupos"></div>
+    </section>
+
+    <!-- PODE POSTAR? GUIA RÁPIDO DO CFN -->
+    <section id="secao-cfn" style="display:none">
+      <h2>Pode postar? Guia rápido do CFN</h2>
+      <p class="sub-secao">O que pode e o que não pode na sua divulgação, em linguagem simples. Regras atuais: Resolução CFN nº 599/2018. A partir de <strong style="color:#fff">23/01/2027</strong>, vale o novo Código de Ética (Resolução CFN nº 856/2026) — as mudanças estão marcadas abaixo.</p>
+      <div class="card" style="border-color:rgba(201,162,39,.55)">
+        <h3>📅 O que muda em 23/01/2027</h3>
+        <p>Com o novo código (Res. CFN 856/2026), <strong style="color:#fff">divulgar o preço passa a ser permitido</strong> (art. 68). Em compensação, a vedação a divulgar resultados fica mais ampla (art. 69, §2º) — incluindo <strong style="color:#fff">imagens de resultado geradas por IA</strong>. Promessa de resultado, sorteio e promoção continuam fora.</p>
+      </div>
+      <div class="cfn-grid">
+        <div class="card cfn-pode">
+          <h3>✅ Pode</h3>
+          <ul>
+            <li><strong>Conteúdo educativo</strong> sobre alimentação e saúde, sem promessa de resultado.</li>
+            <li><strong>Bastidores e rotina</strong> do consultório (sem expor dados de pacientes).</li>
+            <li><strong>Divulgar seu produto</strong> (e-book, guia) mostrando capa, conteúdo e amostra grátis.</li>
+            <li><strong>Convidar pra consulta</strong> e pro seu material, em tom de convite.</li>
+            <li><strong>Preço do produto</strong>: hoje, divulgue com cautela fora de propaganda direta; <strong>a partir de 23/01/2027, liberado</strong> pelo novo código.</li>
+          </ul>
+        </div>
+        <div class="card cfn-nao">
+          <h3>🚫 Não pode</h3>
+          <ul>
+            <li><strong>Antes e depois</strong> de pacientes — proibido mesmo com autorização (art. 58 da Res. 599/2018; o novo código mantém e amplia).</li>
+            <li><strong>Promessa de resultado</strong> (“perca 5 kg”, “garantido”) e sensacionalismo (art. 56).</li>
+            <li><strong>Preço como propaganda</strong> da consulta/serviço: vedado hoje (art. 57 da Res. 599/2018). A liberação de 2027 é pra divulgar preço — promoção e sorteio seguem proibidos.</li>
+            <li><strong>Sorteio e promoção</strong> atrelados aos seus serviços ou produtos.</li>
+            <li><strong>Depoimento que sugira resultado</strong> (“minha paciente perdeu 10 kg”) — cai na vedação de divulgação de resultados.</li>
+            <li><strong>Imagem de resultado gerada por IA</strong> — vedação nova, expressa no código de 2027 (art. 69, §2º).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🛡️ E os textos da Máquina?</h3>
+        <p>Todos os stories, posts e mensagens daqui já nascem dentro dessas regras: sem antes e depois, sem promessa de resultado, sem preço como propaganda. Este guia reduz o risco e te ajuda a postar com segurança — mas ele não substitui o Código de Ética: <strong style="color:#fff">a palavra final é do seu CRN</strong>.</p>
+      </div>
+    </section>
+
+    <!-- QUANTO COBRAR -->
+    <section id="secao-cobrar" style="display:none">
+      <h2>Quanto cobrar</h2>
+      <p class="sub-secao">Preço não é chute: e-book de entrada custa menos que sua consulta e abre a porta pra ela. Use a tabela, copie o valor e ajuste depois da primeira venda.</p>
+      <div class="card">
+        <h3>💰 Preço sugerido por e-book</h3>
+        <div class="preco-linha"><div><strong>Glicemia sem Pico</strong><small>Tema de altíssima procura, guia completo de trocas e combinações.</small></div><span class="preco-valor">R$ 37,90</span></div>
+        <div class="preco-linha"><div><strong>Marmitas sem Segredos</strong><small>Sistema completo: cardápio, compras, preparo e conservação.</small></div><span class="preco-valor">R$ 37,90</span></div>
+        <div class="preco-linha"><div><strong>Fermentados em Casa sem Medo</strong><small>Passo a passo completo com receitas e segurança alimentar.</small></div><span class="preco-valor">R$ 37,90</span></div>
+        <div class="preco-linha"><div><strong>Pressão Alta sem Comida sem Graça</strong><small>Cardápio prático completo pra uma queixa muito comum.</small></div><span class="preco-valor">R$ 37,90</span></div>
+        <div class="preco-linha"><div><strong>Comer Bem com a Caneta</strong><small>Tema quente: público em tratamento, buscando orientação.</small></div><span class="preco-valor">R$ 37,90</span></div>
+        <div class="preco-linha"><div><strong>Leve Depois dos 40</strong><small>Plano completo pro público 40+, que paga por profundidade.</small></div><span class="preco-valor">R$ 37,90</span></div>
+        <div class="preco-linha"><div><strong>Doces que Não Derrubam a Glicemia</strong><small>Receituário padrão: direto ao ponto, fácil de vender.</small></div><span class="preco-valor">R$ 27,90</span></div>
+        <div class="preco-linha"><div><strong>Lancheira Resolvida</strong><small>4 semanas de combinações prontas pra família.</small></div><span class="preco-valor">R$ 27,90</span></div>
+        <div class="preco-linha"><div><strong>Intestino Preso na Caneta</strong><small>Protocolo prático pra queixa nº 1 de quem usa caneta.</small></div><span class="preco-valor">R$ 27,90</span></div>
+        <div class="preco-linha"><div><strong>Feijão sem Inchar</strong><small>Guia de entrada: tema único, direto e de giro rápido.</small></div><span class="preco-valor">R$ 19,90</span></div>
+      </div>
+      <div class="card">
+        <h3>📏 As 3 regras simples</h3>
+        <p>1️⃣ <strong style="color:#fff">Produto de entrada custa menos que a sua consulta</strong> — ele é a porta de entrada, não o destino.</p>
+        <p style="margin-top:8px">2️⃣ <strong style="color:#fff">Pacote vale mais que produto avulso</strong> — juntou 2 ou 3 e-books num kit? O kit pode (e deve) custar mais que a soma com desconto pequeno.</p>
+        <p style="margin-top:8px">3️⃣ <strong style="color:#fff">Ajuste depois da primeira venda</strong> — preço se calibra vendendo, não pensando. Comece pela tabela e mexa com dados na mão.</p>
+      </div>
+    </section>
+
+    <!-- MENSAGENS QUE TRAZEM O PACIENTE DE VOLTA -->
+    <section id="secao-mensagens" style="display:none">
+      <h2>Mensagens que trazem o paciente de volta</h2>
+      <p class="sub-secao">O abandono não acontece na consulta: acontece nas semanas entre uma consulta e outra. Essas mensagens prontas mantêm você presente nesse intervalo. É só trocar o [nome] e enviar.</p>
+      <div class="grade-textos">
+        <div class="card"><span class="pill">Check-in entre consultas</span><div class="texto-copia" id="msg-0">Oi, [nome]! Passando pra saber: como foi a semana com o plano? Se algo não coube na sua rotina, me conta — a gente ajusta no retorno. 💛</div><button class="btn verde pequeno" onclick="copiar('msg-0',this)">Copiar mensagem</button></div>
+        <div class="card"><span class="pill">Lembrete de retorno</span><div class="texto-copia" id="msg-1">Oi, [nome]! Passando pra te lembrar do seu retorno 💚 É nele que a gente vê o que funcionou, ajusta o que não coube na rotina e define os próximos passos. Seu horário está reservado — qualquer imprevisto, me avisa que a gente remarca.</div><button class="btn verde pequeno" onclick="copiar('msg-1',this)">Copiar mensagem</button></div>
+        <div class="card"><span class="pill">Reativação de quem sumiu</span><div class="texto-copia" id="msg-2">Oi, [nome], sumiu tudo bem por aí? Seu retorno é onde a gente ajusta o plano pro que funcionou e pro que não funcionou. Quer que eu reserve seu horário esta semana?</div><button class="btn verde pequeno" onclick="copiar('msg-2',this)">Copiar mensagem</button></div>
+      </div>
     </section>
 
     <!-- PEDIDOS -->
@@ -236,6 +325,14 @@
     <section id="secao-guia" style="display:none">
       <h2>Guia Rápido — seu primeiro material no ar hoje</h2>
       <p class="sub-secao">Cinco passos e você começa a vender ainda hoje.</p>
+      <div class="card" style="border-color:rgba(201,162,39,.55)">
+        <h3>💚 Bem-vinda</h3>
+        <p>Bem-vinda à sua máquina. Você não precisa criar nada do zero nem ser “a nutri do Instagram”. Precisa só de 20 minutos hoje: escolha um e-book, aplique sua marca e compartilhe o primeiro story. O resto a gente constrói junto, um mês de cada vez.</p>
+      </div>
+      <div class="card">
+        <h3>Por que produto digital?</h3>
+        <p>Sua renda hoje tem um teto: o número de horas do seu dia. O e-book não tem: ele vende enquanto você atende, descansa e dorme. É por isso que a sua Máquina começa pelo produto — e o passo a passo abaixo coloca o primeiro no ar hoje.</p>
+      </div>
       <div class="card">
         <h3>Passo 1 · Monte sua marca (5 min)</h3>
         <p>Na aba Minha Marca, salve seu nome, sua cor e sua cidade. Tudo o que você copiar daqui em diante já sai com a sua identidade.</p>
