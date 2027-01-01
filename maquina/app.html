@@ -380,6 +380,33 @@
   </div>
 </div>
 
+<!-- EDITOR DE ARTES (tipo Canva enxuto) -->
+<div class="modal-fundo" id="modal-editor" onclick="if(event.target===this)fecharEditor()">
+  <div class="modal editor-modal">
+    <div class="editor-topo">
+      <h3 id="editor-titulo">🎨 Criar arte</h3>
+      <button class="fechar" onclick="fecharEditor()" aria-label="Fechar">✕</button>
+    </div>
+    <div class="editor-corpo">
+      <div class="editor-previa"><canvas id="arte-canvas" width="1080" height="1920"></canvas></div>
+      <div class="editor-controles">
+        <label style="margin-top:0">Modelo da arte</label>
+        <div class="modelos" id="editor-modelos">
+          <button type="button" class="modelo-btn ativo" data-modelo="1" onclick="trocarModelo(1)">Cor da marca</button>
+          <button type="button" class="modelo-btn" data-modelo="2" onclick="trocarModelo(2)">Claro</button>
+          <button type="button" class="modelo-btn" data-modelo="3" onclick="trocarModelo(3)">Noite com faixa</button>
+        </div>
+        <label>Texto da arte</label>
+        <textarea id="editor-texto" rows="7" oninput="desenharArte()"></textarea>
+        <label>Assinatura (rodapé da arte)</label>
+        <input type="text" id="editor-assinatura" oninput="desenharArte()">
+        <p class="editor-dica">A cor e o nome vêm da sua marca (aba <strong>Minha Marca</strong>). Os emojis ficam no texto pra copiar — na arte, o texto entra limpo. Edite à vontade: a prévia atualiza na hora.</p>
+        <button class="btn" id="editor-baixar" style="width:100%" onclick="baixarArte()">⬇ Baixar PNG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="capas.js"></script>
 <script src="conteudo.js"></script>

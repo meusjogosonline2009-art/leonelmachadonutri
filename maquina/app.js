@@ -133,7 +133,8 @@ function renderTudo() {
   }).join("");
   document.getElementById("lista-stories").innerHTML = window.STORIES.map(function(s, i){
     return "<div class='card'><span class='pill'>" + esc(s.tema) + "</span><div class='texto-copia' id='story-" + i + "'>" + esc(s.texto) + "</div>" +
-      "<button class='btn verde pequeno' onclick='copiar(\"story-" + i + "\",this)'>Copiar texto</button></div>";
+      "<div class='acoes-card'><button class='btn verde pequeno' onclick='copiar(\"story-" + i + "\",this)'>Copiar texto</button>" +
+      "<button class='btn pequeno' onclick='abrirEditor(\"story\"," + i + ")'>🎨 Criar arte</button></div></div>";
   }).join("");
   // Posts (fileira + lista completa)
   document.getElementById("row-posts").innerHTML = window.POSTS.map(function(p){
@@ -141,7 +142,8 @@ function renderTudo() {
   }).join("");
   document.getElementById("lista-posts").innerHTML = window.POSTS.map(function(p, i){
     return "<div class='card'><h3>" + esc(p.titulo) + "</h3><div class='texto-copia' id='post-" + i + "'>" + esc(comNome(p.legenda)) + "</div>" +
-      "<button class='btn verde pequeno' onclick='copiar(\"post-" + i + "\",this)'>Copiar legenda</button></div>";
+      "<div class='acoes-card'><button class='btn verde pequeno' onclick='copiar(\"post-" + i + "\",this)'>Copiar legenda</button>" +
+      "<button class='btn pequeno' onclick='abrirEditor(\"post\"," + i + ")'>🎨 Criar arte</button></div></div>";
   }).join("");
   // Funil (fileira + lista completa)
   document.getElementById("row-funil").innerHTML = window.FUNIL.map(function(f){
@@ -267,7 +269,7 @@ function fecharModal() {
   document.getElementById("modal-ebook").className = "modal-fundo";
   document.body.style.overflow = "";
 }
-document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") fecharModal(); });
+document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") { fecharModal(); fecharEditor(); } });
 
 function copiar(id, btn) {
   var t = document.getElementById(id).textContent;
@@ -414,3 +416,229 @@ function ir(secao) {
   if (s.data.session) iniciar(s.data.session.user);
   else document.getElementById("tela-auth").style.display = "flex";
 })();
+
+/* ============================================================
+   EDITOR DE ARTES — "tipo Canva" enxuto, Canvas 2D puro.
+   A cliente escolhe o modelo, edita o texto e baixa o PNG
+   pronto no tamanho final (story 1080×1920 · post 1080×1350),
+   já com a cor e a assinatura da marca dela.
+   ============================================================ */
+var editor = { tipo: "story", modelo: 1, W: 1080, H: 1920, tema: "" };
+var ARTE_PRETO = { r: 10, g: 16, b: 11 }, ARTE_BRANCO = { r: 255, g: 255, b: 255 };
+
+function limparEmoji(t) {
+  return (t || "")
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0E}\u{FE0F}\u{20E3}\u{200D}\u{203C}\u{2049}\u{2122}\u{2139}]/gu, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+function hexRgb(hex) {
+  hex = (hex || "#1E5631").replace("#", "");
+  if (hex.length === 3) hex = hex.split("").map(function(c){ return c + c; }).join("");
+  var n = parseInt(hex, 16);
+  if (isNaN(n)) return { r: 30, g: 86, b: 49 };
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+function rgbCss(c, a) { return "rgba(" + c.r + "," + c.g + "," + c.b + "," + (a == null ? 1 : a) + ")"; }
+function misturar(c, alvo, f) {
+  return { r: Math.round(c.r + (alvo.r - c.r) * f), g: Math.round(c.g + (alvo.g - c.g) * f), b: Math.round(c.b + (alvo.b - c.b) * f) };
+}
+function textoSobre(c) { return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255 > 0.62 ? "#14231A" : "#FFFFFF"; }
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function quebrarLinhas(ctx, texto, maxW) {
+  var linhas = [];
+  (texto || "").split("\n").forEach(function(par) {
+    var palavras = par.split(/\s+/).filter(Boolean);
+    if (!palavras.length) { linhas.push(""); return; }
+    var atual = "";
+    palavras.forEach(function(p) {
+      var teste = atual ? atual + " " + p : p;
+      if (ctx.measureText(teste).width <= maxW || !atual) atual = teste;
+      else { linhas.push(atual); atual = p; }
+    });
+    if (atual) linhas.push(atual);
+  });
+  return linhas;
+}
+function dividirTextoArte(texto) {
+  texto = (texto || "").trim();
+  var m = texto.match(/^([\s\S]{8,130}?[.!?…])\s+([\s\S]{30,})$/);
+  if (m) return { titulo: m[1].trim(), corpo: m[2].trim() };
+  if (texto.length <= 130) return { titulo: texto, corpo: "" };
+  return { titulo: "", corpo: texto };
+}
+function paletaArte(modelo, marcaCor) {
+  if (modelo === 2) return {
+    titulo: "#16241A", corpo: "#3D4F42",
+    pillFundo: rgbCss(marcaCor), pillTexto: textoSobre(marcaCor),
+    destaque: rgbCss(marcaCor), linha: rgbCss(marcaCor, 0.35),
+    assinatura: rgbCss(misturar(marcaCor, ARTE_PRETO, 0.15))
+  };
+  if (modelo === 3) return {
+    titulo: "#FFFFFF", corpo: "rgba(232,238,228,.92)",
+    pillFundo: rgbCss(marcaCor), pillTexto: textoSobre(marcaCor),
+    destaque: "#E7C65A", linha: "rgba(255,255,255,.25)", assinatura: "#FFFFFF"
+  };
+  return {
+    titulo: "#FFFFFF", corpo: "rgba(255,255,255,.93)",
+    pillFundo: "rgba(255,255,255,.16)", pillTexto: "#FFFFFF",
+    destaque: "#E7C65A", linha: "rgba(255,255,255,.4)", assinatura: "#FFFFFF"
+  };
+}
+function desenharFundoArte(ctx, W, H, modelo, marcaCor) {
+  if (modelo === 2) {
+    ctx.fillStyle = "#F7F3EC"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = rgbCss(marcaCor, 0.10);
+    ctx.beginPath(); ctx.arc(W - 90, 130, 300, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(30, H - 330, 240, 0, 7); ctx.fill();
+    return;
+  }
+  var g = ctx.createLinearGradient(0, 0, 0, H);
+  if (modelo === 1) {
+    g.addColorStop(0, rgbCss(misturar(marcaCor, ARTE_BRANCO, 0.10)));
+    g.addColorStop(1, rgbCss(misturar(marcaCor, ARTE_PRETO, 0.32)));
+  } else {
+    g.addColorStop(0, rgbCss(misturar(marcaCor, ARTE_PRETO, 0.45)));
+    g.addColorStop(0.55, "#0B120C");
+    g.addColorStop(1, "#070B08");
+  }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  var rg = ctx.createRadialGradient(W * 0.85, H * 0.08, 40, W * 0.85, H * 0.08, W * 0.75);
+  rg.addColorStop(0, rgbCss(marcaCor, 0.32));
+  rg.addColorStop(1, rgbCss(marcaCor, 0));
+  ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+  if (modelo === 3) { ctx.fillStyle = rgbCss(marcaCor); ctx.fillRect(0, 0, W, 16); }
+}
+function desenharRodapeArte(ctx, W, H, modelo, marcaCor, pal, assinatura) {
+  if (!assinatura) return;
+  var textoAss = /^por\s/i.test(assinatura) ? assinatura : "por " + assinatura;
+  var mx = 96, maxW = W - mx * 2, tam = 50;
+  ctx.textBaseline = "top";
+  ctx.font = "700 " + tam + "px Arial, Helvetica, sans-serif";
+  while (ctx.measureText(textoAss).width > maxW && tam > 28) { tam -= 3; ctx.font = "700 " + tam + "px Arial, Helvetica, sans-serif"; }
+  if (modelo === 3) {
+    ctx.fillStyle = rgbCss(marcaCor);
+    ctx.fillRect(0, H - 176, W, 176);
+    ctx.fillStyle = textoSobre(marcaCor);
+    ctx.fillText(textoAss, mx, H - 176 + 62);
+  } else {
+    ctx.fillStyle = pal.linha;
+    ctx.fillRect(mx, H - 196, maxW, 2);
+    ctx.fillStyle = pal.assinatura;
+    ctx.fillText(textoAss, mx, H - 158);
+  }
+}
+function desenharArte() {
+  var cv = document.getElementById("arte-canvas");
+  if (!cv) return;
+  var ctx = cv.getContext("2d");
+  var W = editor.W, H = editor.H;
+  var marcaCor = hexRgb((perfil && perfil.cor) || "#1E5631");
+  var pal = paletaArte(editor.modelo, marcaCor);
+  desenharFundoArte(ctx, W, H, editor.modelo, marcaCor);
+  var mx = 96, maxW = W - mx * 2;
+  var y = editor.tipo === "story" ? 120 : 100;
+  if (editor.tema) {
+    ctx.font = "700 34px Arial, Helvetica, sans-serif";
+    var tw = ctx.measureText(editor.tema.toUpperCase()).width;
+    var pw = Math.min(tw + 56, maxW), ph = 66;
+    if (pal.pillFundo) { ctx.fillStyle = pal.pillFundo; rr(ctx, mx, y, pw, ph, 33); ctx.fill(); }
+    ctx.fillStyle = pal.pillTexto;
+    ctx.textBaseline = "middle";
+    ctx.fillText(editor.tema.toUpperCase(), mx + 28, y + ph / 2 + 2, maxW - 56);
+    y += ph + 64;
+  } else { y += 26; }
+  ctx.fillStyle = pal.destaque;
+  rr(ctx, mx, y, 96, 12, 6); ctx.fill();
+  y += 62;
+  var partes = dividirTextoArte(document.getElementById("editor-texto").value);
+  var dispH = H - 215 - y;
+  var tamT = editor.tipo === "story" ? 96 : 104, tamC = 57;
+  var linhasT = [], linhasC = [], altT = 0, altC = 0, total = 0;
+  while (true) {
+    ctx.font = "900 " + tamT + "px 'Arial Black', Arial, Helvetica, sans-serif";
+    linhasT = partes.titulo ? quebrarLinhas(ctx, partes.titulo, maxW) : [];
+    altT = linhasT.length * tamT * 1.16;
+    ctx.font = "400 " + tamC + "px Arial, Helvetica, sans-serif";
+    linhasC = partes.corpo ? quebrarLinhas(ctx, partes.corpo, maxW) : [];
+    altC = linhasC.length * tamC * 1.34;
+    total = altT + (linhasT.length && linhasC.length ? 42 : 0) + altC;
+    if (total <= dispH || (tamT <= 46 && tamC <= 34)) break;
+    tamT = Math.max(46, tamT - 5);
+    tamC = Math.max(34, tamC - 3);
+  }
+  ctx.textBaseline = "top";
+  ctx.fillStyle = pal.titulo;
+  ctx.font = "900 " + tamT + "px 'Arial Black', Arial, Helvetica, sans-serif";
+  linhasT.forEach(function(l) { ctx.fillText(l, mx, y); y += tamT * 1.16; });
+  if (linhasT.length && linhasC.length) y += 42;
+  ctx.fillStyle = pal.corpo;
+  ctx.font = "400 " + tamC + "px Arial, Helvetica, sans-serif";
+  linhasC.forEach(function(l) { ctx.fillText(l, mx, y); y += tamC * 1.34; });
+  desenharRodapeArte(ctx, W, H, editor.modelo, marcaCor, pal, document.getElementById("editor-assinatura").value.trim());
+}
+function abrirEditor(tipo, i) {
+  var textoArte;
+  if (tipo === "story") {
+    var s = window.STORIES[i];
+    editor.tema = s.tema || "";
+    textoArte = limparEmoji(comNome(s.texto));
+    editor.W = 1080; editor.H = 1920;
+  } else {
+    var p = window.POSTS[i];
+    editor.tema = "";
+    textoArte = limparEmoji(comNome(p.titulo));
+    editor.W = 1080; editor.H = 1350;
+  }
+  editor.tipo = tipo; editor.modelo = 1;
+  var cv = document.getElementById("arte-canvas");
+  cv.width = editor.W; cv.height = editor.H;
+  document.getElementById("editor-texto").value = textoArte;
+  document.getElementById("editor-assinatura").value = marca();
+  document.getElementById("editor-titulo").textContent = tipo === "story" ? "🎨 Arte do story" : "🎨 Arte do post";
+  document.getElementById("editor-baixar").textContent = "⬇ Baixar PNG (" + editor.W + "×" + editor.H + ")";
+  document.querySelectorAll("#editor-modelos .modelo-btn").forEach(function(b) {
+    b.classList.toggle("ativo", b.getAttribute("data-modelo") === "1");
+  });
+  document.getElementById("modal-editor").className = "modal-fundo aberto";
+  document.body.style.overflow = "hidden";
+  desenharArte();
+}
+function fecharEditor() {
+  var m = document.getElementById("modal-editor");
+  if (m) m.className = "modal-fundo";
+  if (document.getElementById("modal-ebook").className.indexOf("aberto") < 0) document.body.style.overflow = "";
+}
+function trocarModelo(n) {
+  editor.modelo = n;
+  document.querySelectorAll("#editor-modelos .modelo-btn").forEach(function(b) {
+    b.classList.toggle("ativo", b.getAttribute("data-modelo") === String(n));
+  });
+  desenharArte();
+}
+function baixarArte() {
+  var cv = document.getElementById("arte-canvas");
+  var nome = "arte-" + editor.tipo + "-" + editor.W + "x" + editor.H + ".png";
+  function salvar(url) {
+    var a = document.createElement("a");
+    a.href = url; a.download = nome;
+    document.body.appendChild(a); a.click();
+    setTimeout(function() { document.body.removeChild(a); if (url.indexOf("blob:") === 0) URL.revokeObjectURL(url); }, 500);
+  }
+  if (cv.toBlob) {
+    cv.toBlob(function(b) { if (b) salvar(URL.createObjectURL(b)); else salvar(cv.toDataURL("image/png")); }, "image/png");
+  } else {
+    salvar(cv.toDataURL("image/png"));
+  }
+  msg("painel-msg", "Arte baixada no tamanho certo — é só postar! 🎨", true);
+}
