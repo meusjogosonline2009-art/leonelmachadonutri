@@ -1,4 +1,4 @@
-// Máquina de E-books do Nutri — área de membros (Supabase Auth + dados)
+// Máquina do Nutri — área de membros (Supabase Auth + dados)
 // Visual estilo Netflix: hero + fileiras + modal de detalhe.
 var SUPA_URL = "https://bapvarlidnvqoaulwdok.supabase.co";
 var SUPA_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJhcHZhcmxpZG52cW9hdWx3ZG9rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3NjQyOTEsImV4cCI6MjExNDM0MDI5MX0.9aRMwIvlj2iROeQ8qV7-6DVvoOyRQLhdq6ys2fQhK2s";

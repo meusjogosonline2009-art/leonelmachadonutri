@@ -1,4 +1,4 @@
-// Conteúdo da Máquina de E-books do Nutri — biblioteca, stories, posts e funil.
+// Conteúdo da Máquina do Nutri — biblioteca, stories, posts e funil.
 window.EBOOKS = [
   { slug: "glicemia-sem-pico", titulo: "Glicemia sem Pico", tema: "Controle da glicemia no dia a dia, sem dieta maluca: ordem dos alimentos, combinações e trocas inteligentes." },
   { slug: "marmitas-sem-segredos", titulo: "Marmitas sem Segredos", tema: "Planejamento semanal de marmitas: cardápio, compras, preparo em 2 horas e conservação segura." },
