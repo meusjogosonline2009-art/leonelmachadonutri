@@ -62,6 +62,13 @@ main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:18px 14px 30px;disp
 .cta-zap{display:block;text-align:center;background:var(--verde);color:#fff;font-weight:900;font-size:15.5px;padding:14px;border-radius:14px;text-decoration:none;margin-top:10px}
 .cta-comp{display:block;text-align:center;background:#fff;color:var(--verde);border:2px solid var(--verde);font-weight:900;font-size:15px;padding:12px;border-radius:14px;text-decoration:none;margin-top:10px}
 .garantia{text-align:center;font-size:12.5px;color:var(--suave);font-weight:700;margin-top:12px;line-height:1.5}
+.recebe{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14.5px;line-height:1.45;margin:8px 0 2px}
+.recebe li{padding-left:22px;position:relative}
+.recebe li::before{content:'';position:absolute;left:2px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--verde)}
+.recebe b{color:var(--verde)}
+.preco-grande{font-size:30px;font-weight:900;color:var(--melancia);margin-top:10px}
+.adic-t{margin-top:18px;border-top:2px dashed #e3dac6;padding-top:12px;font-size:15px;font-weight:900}
+.adic-s{font-size:12.5px;color:var(--suave);font-weight:700;margin-bottom:4px}
 footer{padding:16px;text-align:center;font-size:12px;color:var(--suave);line-height:1.55}
 </style>
 </head>
@@ -87,8 +94,10 @@ const PRODUTOS = {"kitnutri": {"nome": "Kit Nutri Recém-Formado", "preco": "37,
 const PERFIS = {"recem": {"label": "Recém-formada, ainda sem material", "main": "kitnutri", "comp": "laminas"}, "digital": {"label": "Já atendo e quero vender um produto digital", "main": "kitnutri", "comp": "laminas"}, "materiais": {"label": "Quero materiais que a paciente entenda", "main": "laminas", "comp": "kitnutri"}, "agenda": {"label": "Quero atrair mais pacientes", "main": "laminas", "comp": "kitnutri"}};
 const TEMAS = {"emagrecimento": {"label": "Emagrecimento", "titulo": "Emagrecer Comendo de Verdade", "sub": "O guia prático para perder peso sem dieta maluca — e sem recuperar depois"}, "caneta": {"label": "Caneta e GLP-1", "titulo": "Caneta sem Sofrer", "sub": "Como comer bem durante e depois do GLP-1: proteína, intestino e peso mantido"}, "glicemia": {"label": "Glicemia e diabetes", "titulo": "Glicemia sob Controle", "sub": "O prato certo para achatar os picos de açúcar no sangue, sem cortar o que você ama"}, "intestino": {"label": "Intestino", "titulo": "Intestino em Dia", "sub": "O passo a passo para desinchar, regular o intestino e viver sem laxante"}, "mulher": {"label": "Saúde da mulher 40+", "titulo": "Leve Depois dos 40", "sub": "Metabolismo, hormônios e sono: o guia da mulher 40+ para se sentir leve de novo"}, "esportiva": {"label": "Nutrição esportiva", "titulo": "Proteína sem Complicação", "sub": "Quanto comer, quando comer e o que funciona de verdade para ganhar força"}, "comportamento": {"label": "Comportamento e ansiedade", "titulo": "Não é Fome, é Ansiedade", "sub": "Entenda a fome emocional e aprenda a comer em paz, sem culpa"}};
 const COMBOS = {"kitnutri+laminas": {"preco": "57,90", "checkout": "https://pay.kiwify.com.br/xKFPht0"}};
+const CRIADO = {"preco": "27,90", "checkout": "https://pay.kiwify.com.br/ud9dXTs"};
+const EXTRAS = {"capa": "19,90", "kdp": "27,90"};
 const chat = document.getElementById('chat');
-const estado = {perfil:'', tema:'', urgencia:'', nome:'', whatsapp:'', email:'', titulo:''};
+const estado = {perfil:'', tema:'', urgencia:'', nome:'', whatsapp:'', email:'', titulo:'', capa:'', kdp:''};
 const TOTAL = 6;
 function etapa(n){
   document.getElementById('barra').style.width = Math.round(n / TOTAL * 100) + '%';
@@ -152,7 +161,7 @@ function salvarLead(){
     fetch(SB_URL + '/rest/v1/leads_funil', {
       method: 'POST',
       headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal'},
-      body: JSON.stringify({nome: estado.nome, objetivo: estado.perfil, dificuldade: estado.tema + (estado.urgencia ? ' · ' + estado.urgencia : ''), whatsapp: estado.whatsapp, email: estado.email, titulo: estado.titulo, origem: 'nutri-ebook'})
+      body: JSON.stringify({nome: estado.nome, objetivo: estado.perfil, dificuldade: estado.tema + (estado.urgencia ? ' · ' + estado.urgencia : ''), whatsapp: estado.whatsapp, email: estado.email, titulo: estado.titulo, quer_capa: estado.capa, quer_kdp: estado.kdp, origem: 'nutri-ebook'})
     }).catch(() => {});
   } catch(e) {}
 }
@@ -237,11 +246,28 @@ async function gerarProjeto(){
       '<li>Os erros que travam o resultado</li>' +
       '<li>Plano de 7 dias + próximos passos</li>' +
     '</ol>' +
-    '<div class="meta">Estrutura: 6 capítulos · Estimativa: 30 a 60 páginas · Formato: e-book digital (PDF)<br>Esse projeto é seu: título e estrutura liberados para você usar.</div>';
+    '<div class="meta">Estrutura: 6 capítulos · Estimativa: 30 a 60 páginas · Formato: e-book digital (PDF)<br>Esse é o projeto. O e-book completo, escrito capítulo por capítulo, a gente cria pra você.</div>';
   chat.appendChild(proj); rolar();
-  salvarLead();
-  await botDiz('Esse projeto é <b>seu, sem custo nenhum</b> — dá pra você escrever o e-book a partir dele por conta própria. Se quiser <b>ganhar tempo</b>, eu tenho materiais prontos que aceleram o caminho:');
-  mostrarOferta();
+  await botDiz('O projeto você já tem: título e estrutura. Antes de te mostrar a criação do <b>e-book completo</b>, duas escolhas rápidas:');
+  passoExtraCapa();
+}
+async function passoExtraCapa(){
+  await botDiz('Quer uma <b>capa profissional com o seu nome</b> como autora? A versão base vem com a capa padrão. A capa personalizada sai por <b>+ R$ ' + EXTRAS.capa + '</b>.');
+  chips([{label: 'Sim, quero a capa com meu nome'}, {label: 'Não, a capa padrão está ótimo'}], item => { estado.capa = item.label.indexOf('Sim') === 0 ? 'Sim' : 'Não'; passoExtraKdp(); });
+}
+async function passoExtraKdp(){
+  await botDiz('E quer a versão <b>diagramada pra Amazon (KDP)</b>, pronta pra publicar e vender por lá também? Sai por <b>+ R$ ' + EXTRAS.kdp + '</b>.');
+  chips([{label: 'Sim, quero a versão Amazon'}, {label: 'Não, só o PDF normal'}], item => { estado.kdp = item.label.indexOf('Sim') === 0 ? 'Sim' : 'Não'; salvarLead(); mostrarOferta(); });
+}
+function extrasResumo(){
+  const num = s => parseFloat(s.replace('.', '').replace(',', '.'));
+  const fmt = n => n.toFixed(2).replace('.', ',');
+  let linhas = '';
+  let total = num(CRIADO.preco);
+  if(estado.capa === 'Sim'){ linhas += '<div class="adic-s">Extra escolhido: <b>Capa com seu nome</b> (+ R$ ' + EXTRAS.capa + ') — é só aceitar a oferta na tela de pagamento.</div>'; total += num(EXTRAS.capa); }
+  if(estado.kdp === 'Sim'){ linhas += '<div class="adic-s">Extra escolhido: <b>Versão Amazon KDP</b> (+ R$ ' + EXTRAS.kdp + ') — é só aceitar a oferta na tela de pagamento.</div>'; total += num(EXTRAS.kdp); }
+  if(linhas) linhas += '<div class="adic-s">Total com os extras: <b>R$ ' + fmt(total) + '</b></div>';
+  return linhas;
 }
 function mostrarOferta(){
   const perfil = PERFIS[estado.perfilKey];
@@ -249,23 +275,31 @@ function mostrarOferta(){
   const comp = PRODUTOS[perfil.comp];
   const parKey = [perfil.main, perfil.comp].sort().join('+');
   const combo = COMBOS[parKey];
-  const comboBtn = combo ? '<a class="cta" href="' + utm(combo.checkout, 'COMBO') + '" target="_blank" rel="noopener">LEVAR OS 2 POR R$ ' + combo.preco + '</a>' : '';
-  const mainBtn = combo
-    ? '<a class="cta-comp" href="' + utm(main.checkout, main.kw) + '" target="_blank" rel="noopener">Prefiro só o ' + main.nome + ' — R$ ' + main.preco + '</a>'
-    : '<a class="cta" href="' + utm(main.checkout, main.kw) + '" target="_blank" rel="noopener">QUERO COMEÇAR POR R$ ' + main.preco + '</a>';
+  const comboBtn = combo ? '<a class="cta-comp" href="' + utm(combo.checkout, 'COMBO') + '" target="_blank" rel="noopener">Levar os 2 materiais — R$ ' + combo.preco + '</a>' : '';
   const card = document.createElement('div'); card.className = 'plano';
   card.innerHTML =
-    '<h2>Pra ganhar tempo, ' + esc(estado.nome) + '</h2>' +
-    '<p class="legal">O projeto do seu e-book (título, subtítulo e estrutura) <b>não é cobrado</b> — ele já é seu. Os materiais abaixo são <b>opcionais</b>, pra quem quer acelerar.</p>' +
+    '<h2>Seu e-book criado pra você, ' + esc(estado.nome) + '</h2>' +
+    '<p class="legal">O livro completo do projeto que você acabou de montar: <b>' + esc(estado.titulo) + '</b></p>' +
+    '<ul class="recebe">' +
+      '<li><b>E-book completo escrito</b> — os 6 capítulos do projeto, de 30 a 60 páginas</li>' +
+      '<li><b>Capa padrão</b> da Referência Saudável (a capa com seu nome é um extra)</li>' +
+      '<li>PDF diagramado, pronto pra <b>vender ou entregar</b> pras suas pacientes</li>' +
+      '<li>Entrega em <b>até 2 dias úteis</b> no seu e-mail</li>' +
+    '</ul>' +
+    '<div class="preco-grande">R$ ' + CRIADO.preco + '</div>' +
+    '<a class="cta" href="' + utm(CRIADO.checkout, 'CRIADO') + '" target="_blank" rel="noopener">CRIAR MEU E-BOOK POR R$ ' + CRIADO.preco + '</a>' +
+    extrasResumo() +
+    '<div class="adic-t">Adicionais à parte (opcionais)</div>' +
+    '<div class="adic-s">Materiais prontos que combinam com o seu momento:</div>' +
     '<div class="item"><img src="' + CAPAS[main.capa] + '" alt="">' +
-      '<div><span class="tag">PRA VOCÊ</span><div class="nome">' + main.nome + '</div>' +
+      '<div><span class="tag">ADICIONAL</span><div class="nome">' + main.nome + '</div>' +
       '<div class="desc">' + main.desc + '</div><div class="preco">R$ ' + main.preco + '</div></div></div>' +
     '<div class="item"><img src="' + CAPAS[comp.capa] + '" alt="">' +
-      '<div><span class="tag">COMBINA COM</span><div class="nome">' + comp.nome + '</div>' +
+      '<div><span class="tag">ADICIONAL</span><div class="nome">' + comp.nome + '</div>' +
       '<div class="desc">' + comp.desc + '</div><div class="preco">R$ ' + comp.preco + '</div></div></div>' +
     comboBtn +
-    mainBtn +
-    (combo ? '<a class="cta-comp" href="' + utm(comp.checkout, comp.kw) + '" target="_blank" rel="noopener">Prefiro só o ' + comp.nome + ' — R$ ' + comp.preco + '</a>' : '<a class="cta-comp" href="' + utm(comp.checkout, comp.kw) + '" target="_blank" rel="noopener">Levar também o ' + comp.nome + ' — R$ ' + comp.preco + '</a>') +
+    '<a class="cta-comp" href="' + utm(main.checkout, main.kw) + '" target="_blank" rel="noopener">Levar só o ' + main.nome + ' — R$ ' + main.preco + '</a>' +
+    '<a class="cta-comp" href="' + utm(comp.checkout, comp.kw) + '" target="_blank" rel="noopener">Levar só o ' + comp.nome + ' — R$ ' + comp.preco + '</a>' +
     '<a class="cta-zap" href="https://wa.me/554888723772?text=' + main.kw + '" target="_blank" rel="noopener">Receber a amostra grátis no WhatsApp</a>' +
     '<div class="garantia">Pagamento seguro pela Kiwify · Garantia de 7 dias<br>Cada mês sem um produto seu é uma paciente comprando o e-book de outra nutri.</div>';
   chat.appendChild(card); rolar();
