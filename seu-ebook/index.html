@@ -240,7 +240,7 @@ async function gerarProjeto(){
     '<div class="meta">Estrutura: 6 capítulos · Estimativa: 30 a 60 páginas · Formato: e-book digital (PDF)<br>Esse projeto é seu: título e estrutura liberados para você usar.</div>';
   chat.appendChild(proj); rolar();
   salvarLead();
-  await botDiz('Agora o próximo passo: você não precisa escrever do zero. Olha o <b>atalho</b> que eu montei pro seu momento:');
+  await botDiz('Esse projeto é <b>seu, sem custo nenhum</b> — dá pra você escrever o e-book a partir dele por conta própria. Se quiser <b>ganhar tempo</b>, eu tenho materiais prontos que aceleram o caminho:');
   mostrarOferta();
 }
 function mostrarOferta(){
@@ -255,7 +255,8 @@ function mostrarOferta(){
     : '<a class="cta" href="' + utm(main.checkout, main.kw) + '" target="_blank" rel="noopener">QUERO COMEÇAR POR R$ ' + main.preco + '</a>';
   const card = document.createElement('div'); card.className = 'plano';
   card.innerHTML =
-    '<h2>Seu atalho, ' + esc(estado.nome) + '</h2>' +
+    '<h2>Pra ganhar tempo, ' + esc(estado.nome) + '</h2>' +
+    '<p class="legal">O projeto do seu e-book (título, subtítulo e estrutura) <b>não é cobrado</b> — ele já é seu. Os materiais abaixo são <b>opcionais</b>, pra quem quer acelerar.</p>' +
     '<div class="item"><img src="' + CAPAS[main.capa] + '" alt="">' +
       '<div><span class="tag">PRA VOCÊ</span><div class="nome">' + main.nome + '</div>' +
       '<div class="desc">' + main.desc + '</div><div class="preco">R$ ' + main.preco + '</div></div></div>' +
