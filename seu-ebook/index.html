@@ -208,11 +208,27 @@ async function passoEmail(){
   await botDiz('E o seu <b>melhor e-mail</b>? É por ele que o projeto chega.');
   campo('Seu e-mail', 'email', 'Montar meu projeto', '', v => { estado.email = v; gerarProjeto(); });
 }
+function temaInteligente(bruto){
+  const t = bruto.toLowerCase();
+  const tem = (...ps) => ps.some(p => t.includes(p));
+  if(tem('coco', 'cocô', 'fezes', 'bristol')) return {label: 'a escala de Bristol', titulo: 'Escala de Bristol sem Mistério', sub: 'O guia prático para suas pacientes entenderem as fezes e cuidarem do intestino — direto ao ponto, sem enrolação'};
+  if(tem('sop', 'policístico', 'policistico')) return {label: 'a SOP', titulo: 'SOP sem Cortar Carboidrato', sub: 'O prato que segura a insulina, explicado para suas pacientes — direto ao ponto, sem enrolação'};
+  if(tem('lipedema')) return {label: 'o lipedema', titulo: 'Comer com Lipedema', sub: 'O guia prático e anti-inflamatório que suas pacientes entendem — direto ao ponto, sem enrolação'};
+  if(tem('diabetes', 'glicemia', 'glicose')) return {label: 'a glicemia', titulo: 'Glicemia sem Pico', sub: 'O guia prático para suas pacientes comerem sem medo do pico — direto ao ponto, sem enrolação'};
+  if(tem('caneta', 'ozempic', 'mounjaro', 'glp')) return {label: 'a caneta emagrecedora', titulo: 'Comer Bem com a Caneta', sub: 'O guia prático para suas pacientes comerem bem durante o tratamento — direto ao ponto, sem enrolação'};
+  if(tem('menopausa')) return {label: 'a menopausa', titulo: 'Menopausa sem Sofrer', sub: 'O guia prático de sono, calorões e prato para suas pacientes — direto ao ponto, sem enrolação'};
+  if(tem('tpm')) return {label: 'a TPM', titulo: 'TPM sem Perder o Controle', sub: 'Comer na fase lútea sem perder o controle: doce, inchaço e humor — direto ao ponto, sem enrolação'};
+  if(tem('ferro', 'anemia')) return {label: 'o ferro no prato', titulo: 'Ferro no Prato', sub: 'O guia prático para suas pacientes vencerem a anemia pela comida — direto ao ponto, sem enrolação'};
+  if(tem('colesterol')) return {label: 'o colesterol', titulo: 'Colesterol sem Mistério', sub: 'O guia prático para suas pacientes entenderem o exame e o prato — direto ao ponto, sem enrolação'};
+  if(tem('pressão', 'pressao', 'hipertens')) return {label: 'a pressão alta', titulo: 'Pressão Alta sem Cortar o Sabor', sub: 'O guia prático para suas pacientes comerem bem cuidando da pressão — direto ao ponto, sem enrolação'};
+  if(tem('fígado', 'figado')) return {label: 'o fígado', titulo: 'Fígado Leve na Prática', sub: 'O guia prático para suas pacientes cuidarem do fígado pelo prato — direto ao ponto, sem enrolação'};
+  return null;
+}
 async function gerarProjeto(){
   let tema;
   if(estado.temaKey === 'custom'){
     const t = estado.tema.trim();
-    tema = {
+    tema = temaInteligente(t) || {
       label: t,
       titulo: t.charAt(0).toUpperCase() + t.slice(1),
       sub: 'O guia prático sobre ' + t.toLowerCase() + ' que suas pacientes entendem e seguem — direto ao ponto, sem enrolação'
