@@ -140,7 +140,29 @@ function chips(lista, aoClicar){
   });
   chat.appendChild(box); rolar();
 }
-function campo(placeholder, tipo, textoBotao, nota, aoEnviar){
+
+function validaWhats(v){
+  let d = v.replace(/\D/g, '');
+  if(d.indexOf('55') === 0 && d.length >= 12) d = d.slice(2);
+  if(d.length !== 10 && d.length !== 11) return 'Esse número não parece válido — digita DDD + número (ex.: 48 98888-7777).';
+  const ddd = parseInt(d.slice(0, 2), 10);
+  if(ddd < 11 || ddd > 99) return 'DDD inválido — confere o número com o DDD.';
+  if(d.length === 11 && d.charAt(2) !== '9') return 'Celular tem 11 dígitos com DDD e o número começa com 9 — confere aí.';
+  if(/^(\d)\1+$/.test(d)) return 'Esse número não parece real — confere e digita de novo.';
+  return '';
+}
+function normalizaWhats(v){
+  let d = v.replace(/\D/g, '');
+  if(d.indexOf('55') === 0 && d.length >= 12) d = d.slice(2);
+  return d;
+}
+function validaEmail(v){
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return 'Esse e-mail não parece válido — confere (ex.: voce@email.com).';
+  const dom = v.split('@')[1].toLowerCase();
+  if(['exemplo.com','teste.com','test.com','email.com','a.com','x.com','abc.com'].indexOf(dom) >= 0) return 'Usa seu e-mail de verdade — é nele que a entrega chega.';
+  return '';
+}
+function campo(placeholder, tipo, textoBotao, nota, aoEnviar, valida){
   const box = document.createElement('div'); box.className = 'entrada';
   const linha = document.createElement('div'); linha.className = 'linha-in';
   const inp = document.createElement('input');
@@ -149,6 +171,7 @@ function campo(placeholder, tipo, textoBotao, nota, aoEnviar){
   const enviar = () => {
     const v = inp.value.trim();
     if(!v) { inp.focus(); return; }
+    if(valida){ const erro = valida(v); if(erro){ let e = box.querySelector('.erro'); if(!e){ e = document.createElement('div'); e.className = 'erro'; e.style.cssText = 'color:#b3261e;font-size:13px;font-weight:700;margin-top:6px'; box.appendChild(e); } e.textContent = erro; inp.focus(); rolar(); return; } }
     box.remove(); bolha(esc(v), 'eu'); aoEnviar(v);
   };
   btn.onclick = enviar;
@@ -273,12 +296,12 @@ async function passoNome(){
 async function passoWhats(){
   etapa(9);
   await botDiz('Prazer, <b>' + esc(estado.nome) + '</b>! Seu plano pronto chega no <b>WhatsApp</b> — me passa o seu com DDD?');
-  campo('Seu WhatsApp com DDD', 'tel', 'Enviar', 'Seus dados ficam só com a Referência Saudável. Sem spam.', v => { estado.whatsapp = v; passoEmail(); });
+  campo('Seu WhatsApp com DDD', 'tel', 'Enviar', 'Seus dados ficam só com a Referência Saudável. Sem spam.', v => { estado.whatsapp = normalizaWhats(v); passoEmail(); }, validaWhats);
 }
 async function passoEmail(){
   etapa(10);
   await botDiz('E o seu <b>melhor e-mail</b>? O plano também chega por ele. Sem spam.');
-  campo('Seu e-mail', 'email', 'Ver meu plano', v => { estado.email = v; montarPlano(); });
+  campo('Seu e-mail', 'email', 'Ver meu plano', '', v => { estado.email = v; montarPlano(); }, validaEmail);
 }
 async function montarPlano(){
   salvarLead();
