@@ -264,10 +264,13 @@ async function gerarProjeto(){
   let tema;
   if(estado.temaKey === 'custom'){
     const t = estado.tema.trim();
+    const base = t.charAt(0).toUpperCase() + t.slice(1);
+    const ganchos = [' sem Sofrer', ' sem Mistério', ' na Prática', ' sem Guerra na Mesa', ' — o Guia Direto ao Ponto'];
+    const h = ganchos[(t.length + t.charCodeAt(0)) % ganchos.length];
     tema = temaInteligente(t) || {
-      label: t,
-      titulo: t.charAt(0).toUpperCase() + t.slice(1),
-      sub: 'O guia prático sobre ' + t.toLowerCase() + ' que suas pacientes entendem e seguem — direto ao ponto, sem enrolação'
+      label: t.toLowerCase(),
+      titulo: base + h,
+      sub: 'O guia prático e fundamentado sobre ' + t.toLowerCase() + ' que suas pacientes entendem, aplicam e seguem — sem enrolação e sem mito'
     };
   } else {
     tema = TEMAS[estado.temaKey];
@@ -357,7 +360,7 @@ function mostrarOferta(){
   chat.appendChild(card); rolar();
 }
 
-const VERSAO = 'v20270101-2340';
+const VERSAO = 'v20270101-2345';
 if(location.search.indexOf('fv=' + VERSAO) < 0){
   fetch(location.pathname, {cache: 'no-store'}).then(r => r.text()).then(t => {
     if(t.indexOf(VERSAO) < 0) location.replace(location.pathname + '?fv=' + VERSAO);
