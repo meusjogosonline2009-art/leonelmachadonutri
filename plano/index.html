@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Plano Real 7 Semanas — Referência Saudável</title>
-<meta name="description" content="Responda a anamnese e receba um plano alimentar real de 7 semanas, montado pra você e revisado pelo nutricionista Leonel Machado.">
+<title>Plano Real 15 Dias — Referência Saudável</title>
+<meta name="description" content="Responda a anamnese e receba um plano alimentar real de 15 dias, montado pra você e revisado pelo nutricionista Leonel Machado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -87,7 +87,7 @@ footer{padding:16px;text-align:center;font-size:12px;color:var(--suave);line-hei
       <div class="logo">Referência Saudável</div>
       <div class="sub">Plano alimentar real · feito pra você</div>
     </div>
-    <div class="selo">Plano real<br>7 semanas</div>
+    <div class="selo">Plano real<br>15 dias</div>
   </div>
   <div class="barra"><div class="fill" id="barra-fill"></div></div>
   <div class="etapa-txt" id="etapa-txt">Etapa 1 de 10</div>
@@ -163,7 +163,7 @@ function salvarLead(){
     fetch(SB_URL + '/rest/v1/leads_funil', {
       method: 'POST',
       headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal'},
-      body: JSON.stringify({nome: estado.nome, objetivo: estado.objetivo, dificuldade: estado.dificuldade, whatsapp: estado.whatsapp, email: estado.email, peso: estado.peso, altura: estado.altura, imc: estado.imc, classe: estado.classe, refeicoes: estado.refeicoes, restricao: estado.restricao, nao_come: estado.naoCome, titulo: 'Plano Real 7 Semanas', origem: 'plano'})
+      body: JSON.stringify({nome: estado.nome, objetivo: estado.objetivo, dificuldade: estado.dificuldade, whatsapp: estado.whatsapp, email: estado.email, peso: estado.peso, altura: estado.altura, imc: estado.imc, classe: estado.classe, refeicoes: estado.refeicoes, restricao: estado.restricao, nao_come: estado.naoCome, titulo: 'Plano Real 15 Dias', origem: 'plano'})
     }).catch(() => {});
   } catch(e) {}
 }
@@ -172,7 +172,7 @@ function utm(link, kw){ return link + '?utm_source=funil-plano&utm_medium=chat&u
 async function inicio(){
   etapa(1);
   await botDiz('Oi! Eu sou a assistente da <b>Referência Saudável</b>. Aqui a gente monta um <b>plano alimentar real pra você</b> — nada de e-book genérico.', 500);
-  await botDiz('Funciona assim: você responde uma <b>anamnese rapidinha</b>, e o plano de <b>7 semanas</b> é montado das suas respostas e <b>revisado pelo nutricionista Leonel Machado</b>. Primeiro: <b>qual é o seu objetivo hoje?</b>');
+  await botDiz('Funciona assim: você responde uma <b>anamnese rapidinha</b>, e o plano de <b>15 dias</b> é montado das suas respostas e <b>revisado pelo nutricionista Leonel Machado</b>. Primeiro: <b>qual é o seu objetivo hoje?</b>');
   chips(Object.keys(PLANOS).map(k => ({label: PLANOS[k].label, valor: k})), item => { estado.objetivoKey = item.valor; estado.objetivo = item.label; passoDificuldade(); });
 }
 async function passoDificuldade(){
@@ -287,7 +287,7 @@ async function montarPlano(){
   const box = document.createElement('div'); box.className = 'etapas';
   box.innerHTML = '<div class="et"><span class="bolinha"></span>Lendo a sua anamnese…</div>' +
                   '<div class="et"><span class="bolinha"></span>Calculando o seu ponto de partida…</div>' +
-                  '<div class="et"><span class="bolinha"></span>Desenhando as suas 7 semanas…</div>';
+                  '<div class="et"><span class="bolinha"></span>Desenhando os seus 15 dias…</div>';
   chat.appendChild(box); rolar();
   const ets = box.querySelectorAll('.et');
   for(let i = 0; i < ets.length; i++){ await esperar(800); ets[i].classList.add('ok'); rolar(); }
@@ -298,14 +298,14 @@ async function montarPlano(){
     'Fora do plano: ' + esc(estado.naoCome);
   const card = document.createElement('div'); card.className = 'plano';
   card.innerHTML =
-    '<h2>Plano Real 7 Semanas</h2>' +
+    '<h2>Plano Real 15 Dias</h2>' +
     '<div class="para">Montado a partir da SUA anamnese:<br>' + resumo + '</div>' +
     '<ul class="recebe">' +
-      '<li><b>Plano semana a semana</b> — você recebe um cardápio por semana, pros seus horários, suas refeições e suas restrições</li>' +
+      '<li><b>2 cardápios semanais</b> — semana 1 e semana 2, pros seus horários, suas refeições e suas restrições</li>' +
       '<li>Montado das suas respostas e <b>revisado pelo nutricionista Leonel Machado</b> antes de chegar até você</li>' +
-      '<li><b>Check-in rápido todo fim de semana</b>: você conta como foi, e o plano da semana seguinte sai <b>adaptado</b> pra você</li>' +
+      '<li><b>Check-in rápido no fim da semana 1</b>: você conta como foi, e o cardápio da semana 2 sai <b>adaptado</b> pra você</li>' +
       '<li><b>Trocas equivalentes</b> em cada refeição, pra você não enjoar nem sair do plano</li>' +
-      '<li>A <b>semana 1 chega em até 3 dias úteis</b>; as próximas, semana a semana, no seu WhatsApp e e-mail</li>' +
+      '<li>A <b>semana 1 chega em até 3 dias úteis</b>; a semana 2 chega após o seu check-in, no seu WhatsApp e e-mail</li>' +
     '</ul>' +
     '<div class="preco-grande">R$ ' + PRECO_PLANO + '</div>' +
     '<a class="cta" href="' + utm(CHECKOUT_PLANO, 'PLANO7') + '" target="_blank" rel="noopener">QUERO MEU PLANO REAL POR R$ ' + PRECO_PLANO + '</a>' +
