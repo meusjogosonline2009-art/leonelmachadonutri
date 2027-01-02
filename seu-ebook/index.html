@@ -246,6 +246,18 @@ function temaInteligente(bruto){
   if(tem('colesterol')) return {label: 'o colesterol', titulo: 'Colesterol sem Mistério', sub: 'O guia prático para suas pacientes entenderem o exame e o prato — direto ao ponto, sem enrolação'};
   if(tem('pressão', 'pressao', 'hipertens')) return {label: 'a pressão alta', titulo: 'Pressão Alta sem Cortar o Sabor', sub: 'O guia prático para suas pacientes comerem bem cuidando da pressão — direto ao ponto, sem enrolação'};
   if(tem('fígado', 'figado')) return {label: 'o fígado', titulo: 'Fígado Leve na Prática', sub: 'O guia prático para suas pacientes cuidarem do fígado pelo prato — direto ao ponto, sem enrolação'};
+  if(tem('autismo', 'tea', 'espectro')) return {label: 'o autismo (TEA)', titulo: 'Nutrição no TEA sem Guerra na Mesa', sub: 'Seletividade alimentar, rotina e intestino: o guia prático para suas pacientes aplicarem sem briga na hora de comer'};
+  if(tem('seletividade', 'picky', 'não come', 'nao come')) return {label: 'a seletividade alimentar', titulo: 'Seletividade Alimentar sem Pressão', sub: 'O guia prático para ampliar o repertório alimentar das suas pacientes (e dos filhos delas) sem forçar'};
+  if(tem('introdução alimentar', 'introducao alimentar', 'papinha', 'bebê', 'bebe')) return {label: 'a introdução alimentar', titulo: 'Introdução Alimentar sem Medo', sub: 'O guia prático para suas pacientes começarem a alimentação do bebê com segurança e sem culpa'};
+  if(tem('gestante', 'gravidez', 'gestação', 'gestacao')) return {label: 'a gestação', titulo: 'Comer Bem na Gestação', sub: 'O guia prático, trimestre a trimestre, para suas pacientes grávidas — direto ao ponto, sem enrolação'};
+  if(tem('idoso', 'terceira idade', 'depois dos 60', 'sarcopenia')) return {label: 'a nutrição depois dos 60', titulo: 'Proteína Depois dos 60', sub: 'O guia prático para suas pacientes manterem músculo, força e independência pelo prato'};
+  if(tem('academia', 'musculação', 'musculacao', 'hipertrofia', 'esport')) return {label: 'a nutrição esportiva', titulo: 'Comer para Treinar', sub: 'O guia prático de prato e timing para suas pacientes que treinam — sem suplemento desnecessário'};
+  if(tem('rins', 'renal', 'pedra nos rins')) return {label: 'os rins', titulo: 'Rins sem Nova Crise', sub: 'Oxalato, sal e água contados no prato brasileiro: o guia prático para suas pacientes que já tiveram pedra nos rins'};
+  if(tem('gastrite', 'refluxo', 'queimação', 'queimacao')) return {label: 'a gastrite e o refluxo', titulo: 'Gastrite sem Arder', sub: 'O prato macio e os gatilhos explicados para suas pacientes que sentem queimação'};
+  if(tem('endometriose')) return {label: 'a endometriose', titulo: 'Comer com Endometriose', sub: 'O guia prático anti-inflamatório para suas pacientes conviverem melhor com a endometriose'};
+  if(tem('bariátrica', 'bariatrica')) return {label: 'a bariátrica', titulo: 'Bariátrica por Etapas', sub: 'O guia prático, fase a fase, para suas pacientes antes e depois da cirurgia'};
+  if(tem('intestino', 'constipação', 'constipacao', 'prisão de ventre')) return {label: 'o intestino', titulo: 'Intestino que Funciona', sub: 'Fibra, água e rotina: o guia prático para suas pacientes soltarem o intestino sem laxante'};
+  if(tem('celíaca', 'celiaca', 'glúten', 'gluten')) return {label: 'a vida sem glúten', titulo: 'Sem Glúten sem Sofrer', sub: 'O guia prático para suas pacientes viverem sem glúten com sabor e segurança'};
   return null;
 }
 async function gerarProjeto(){
@@ -345,7 +357,7 @@ function mostrarOferta(){
   chat.appendChild(card); rolar();
 }
 
-const VERSAO = 'v20270101-2335';
+const VERSAO = 'v20270101-2340';
 if(location.search.indexOf('fv=' + VERSAO) < 0){
   fetch(location.pathname, {cache: 'no-store'}).then(r => r.text()).then(t => {
     if(t.indexOf(VERSAO) < 0) location.replace(location.pathname + '?fv=' + VERSAO);
