@@ -99,7 +99,7 @@ const COMBOS = {"kitnutri+laminas": {"preco": "57,90", "checkout": "https://pay.
 const CRIADO = {"preco": "27,90", "checkout": "https://pay.kiwify.com.br/ud9dXTs"};
 const EXTRAS = {"capa": "19,90", "kdp": "27,90"};
 const chat = document.getElementById('chat');
-const estado = {perfil:'', tema:'', urgencia:'', nome:'', whatsapp:'', email:'', titulo:'', capa:'', kdp:''};
+const estado = {perfil:'', tema:'', urgencia:'', nome:'', whatsapp:'', email:'', titulo:'', capa:'', kdp:'', materiais:''};
 const TOTAL = 6;
 function etapa(n){
   document.getElementById('barra').style.width = Math.round(n / TOTAL * 100) + '%';
@@ -186,7 +186,7 @@ function salvarLead(){
     fetch(SB_URL + '/rest/v1/leads_funil', {
       method: 'POST',
       headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal'},
-      body: JSON.stringify({nome: estado.nome, objetivo: estado.perfil, dificuldade: estado.tema + (estado.urgencia ? ' · ' + estado.urgencia : ''), whatsapp: estado.whatsapp, email: estado.email, titulo: estado.titulo, quer_capa: estado.capa, quer_kdp: estado.kdp, origem: 'nutri-ebook'})
+      body: JSON.stringify({nome: estado.nome, objetivo: estado.perfil, dificuldade: estado.tema + (estado.urgencia ? ' · ' + estado.urgencia : '') + (estado.materiais === 'Sim' ? ' · quer kit+laminas junto' : ''), whatsapp: estado.whatsapp, email: estado.email, titulo: estado.titulo, quer_capa: estado.capa, quer_kdp: estado.kdp, origem: 'nutri-ebook'})
     }).catch(() => {});
   } catch(e) {}
 }
@@ -336,7 +336,7 @@ async function gerarProjeto(){
     '</ol>' +
     '<div class="meta">Estrutura: 6 capítulos · Estimativa: 30 a 60 páginas · Formato: e-book digital (PDF)<br>Esse é o projeto. O e-book completo, escrito capítulo por capítulo, a gente cria pra você.</div>';
   chat.appendChild(proj); rolar();
-  await botDiz('O projeto você já tem: título e estrutura. Antes de te mostrar a criação do <b>e-book completo</b>, duas escolhas rápidas:');
+  await botDiz('O projeto você já tem: título e estrutura. Antes de te mostrar a criação do <b>e-book completo</b>, três escolhas rápidas:');
   passoExtraCapa();
 }
 async function passoExtraCapa(){
@@ -345,7 +345,16 @@ async function passoExtraCapa(){
 }
 async function passoExtraKdp(){
   await botDiz('E quer a versão <b>diagramada pra Amazon (KDP)</b>, pronta pra publicar e vender por lá também? Sai por <b>+ R$ ' + EXTRAS.kdp + '</b>.');
-  chips([{label: 'Sim, quero a versão Amazon'}, {label: 'Não, só o PDF normal'}], item => { estado.kdp = item.label.indexOf('Sim') === 0 ? 'Sim' : 'Não'; salvarLead(); mostrarOferta(); });
+  chips([{label: 'Sim, quero a versão Amazon'}, {label: 'Não, só o PDF normal'}], item => { estado.kdp = item.label.indexOf('Sim') === 0 ? 'Sim' : 'Não'; passoMateriais(); });
+}
+async function passoMateriais(){
+  const perfil = PERFIS[estado.perfilKey];
+  const main = PRODUTOS[perfil.main];
+  const comp = PRODUTOS[perfil.comp];
+  const parKey = [perfil.main, perfil.comp].sort().join('+');
+  const combo = COMBOS[parKey];
+  await botDiz('Última escolha: quer levar <b>junto, na mesma compra</b>, os dois materiais prontos que combinam com você — <b>' + main.nome + '</b> e <b>' + comp.nome + '</b>? Separados sairiam R$ 74,00; <b>juntos, + R$ ' + combo.preco + '</b>. Eles aparecem como oferta na tela de pagamento: é só aceitar e cai tudo numa compra só.');
+  chips([{label: 'Sim, quero os 2 materiais junto'}, {label: 'Não, só o meu e-book criado'}], item => { estado.materiais = item.label.indexOf('Sim') === 0 ? 'Sim' : 'Não'; salvarLead(); mostrarOferta(); });
 }
 function extrasResumo(){
   const num = s => parseFloat(s.replace('.', '').replace(',', '.'));
@@ -354,20 +363,17 @@ function extrasResumo(){
   let total = num(CRIADO.preco);
   if(estado.capa === 'Sim'){ linhas += '<div class="adic-s">Extra escolhido: <b>Capa com seu nome</b> (+ R$ ' + EXTRAS.capa + ') — é só aceitar a oferta na tela de pagamento.</div>'; total += num(EXTRAS.capa); }
   if(estado.kdp === 'Sim'){ linhas += '<div class="adic-s">Extra escolhido: <b>Versão Amazon KDP</b> (+ R$ ' + EXTRAS.kdp + ') — é só aceitar a oferta na tela de pagamento.</div>'; total += num(EXTRAS.kdp); }
-  if(linhas) linhas += '<div class="adic-s">Total com os extras: <b>R$ ' + fmt(total) + '</b></div>';
+  if(estado.materiais === 'Sim'){ linhas += '<div class="adic-s">Junto na mesma compra: <b>Kit Nutri Recém-Formado + Lâminas que o Paciente Entende</b> (+ R$ 57,90) — é só aceitar a oferta na tela de pagamento e cai tudo numa compra só.</div>'; total += 57.90; }
+  if(linhas) linhas += '<div class="adic-s">Total com tudo junto: <b>R$ ' + fmt(total) + '</b></div>';
   return linhas;
 }
 function mostrarOferta(){
   const perfil = PERFIS[estado.perfilKey];
   const main = PRODUTOS[perfil.main];
-  const comp = PRODUTOS[perfil.comp];
-  const parKey = [perfil.main, perfil.comp].sort().join('+');
-  const combo = COMBOS[parKey];
-  const comboBtn = combo ? '<a class="cta-comp" href="' + utm(combo.checkout, 'COMBO') + '" target="_blank" rel="noopener">Levar os 2 materiais prontos — R$ ' + combo.preco + ' (compra separada)</a>' : '';
   const card = document.createElement('div'); card.className = 'plano';
   card.innerHTML =
     '<h2>Seu e-book criado pra você, ' + esc(estado.nome) + '</h2>' +
-    '<p class="legal">O livro completo do projeto que você acabou de montar: <b>' + esc(estado.titulo) + '</b></p>' +
+    '<p class="legal">O livro completo do projeto: <b>' + esc(estado.titulo) + '</b> — escrito <b>para as suas pacientes</b>, com <b>o seu nome como autora</b>. É um produto seu: pra <b>vender na internet</b> ou <b>entregar pras pacientes</b>.</p>' +
     '<ul class="recebe">' +
       '<li><b>E-book completo escrito</b> — os 6 capítulos do projeto, de 30 a 60 páginas</li>' +
       '<li><b>Capa padrão</b> da Referência Saudável (a capa com seu nome é um extra)</li>' +
@@ -377,26 +383,13 @@ function mostrarOferta(){
     '<div class="preco-grande">R$ ' + CRIADO.preco + '</div>' +
     '<a class="cta" href="' + utm(CRIADO.checkout, 'CRIADO') + '" target="_blank" rel="noopener">CRIAR MEU E-BOOK POR R$ ' + CRIADO.preco + '</a>' +
     extrasResumo() +
+    '<div class="adic-s">Na tela de pagamento, tudo que você escolheu (capa, Amazon e os materiais) aparece como oferta pra aceitar com um toque — <b>cai tudo numa compra só</b>.</div>' +
+    '<a class="cta-zap" href="https://wa.me/554888723772?text=' + main.kw + '" target="_blank" rel="noopener">Receber a amostra grátis no WhatsApp</a>' +
     '<div class="garantia">Pagamento seguro pela Kiwify · Garantia de 7 dias<br>Cada mês sem um produto seu é uma paciente comprando o e-book de outra nutri.</div>';
   chat.appendChild(card); rolar();
-  const loja = document.createElement('div'); loja.className = 'plano loja';
-  loja.innerHTML =
-    '<div class="adic-t">Loja — materiais prontos (compra separada)</div>' +
-    '<div class="adic-s">Materiais prontos que combinam com o seu momento:</div>' +
-    '<div class="item"><img src="' + CAPAS[main.capa] + '" alt="">' +
-      '<div><span class="tag">ADICIONAL</span><div class="nome">' + main.nome + '</div>' +
-      '<div class="desc">' + main.desc + '</div><div class="preco">R$ ' + main.preco + '</div></div></div>' +
-    '<div class="item"><img src="' + CAPAS[comp.capa] + '" alt="">' +
-      '<div><span class="tag">ADICIONAL</span><div class="nome">' + comp.nome + '</div>' +
-      '<div class="desc">' + comp.desc + '</div><div class="preco">R$ ' + comp.preco + '</div></div></div>' +
-    comboBtn +
-    '<a class="cta-comp" href="' + utm(main.checkout, main.kw) + '" target="_blank" rel="noopener">Levar só o ' + main.nome + ' — R$ ' + main.preco + '</a>' +
-    '<a class="cta-comp" href="' + utm(comp.checkout, comp.kw) + '" target="_blank" rel="noopener">Levar só o ' + comp.nome + ' — R$ ' + comp.preco + '</a>' +
-    '<a class="cta-zap" href="https://wa.me/554888723772?text=' + main.kw + '" target="_blank" rel="noopener">Receber a amostra grátis no WhatsApp</a>';
-  chat.appendChild(loja); rolar();
 }
 
-const VERSAO = 'v20270101-2355';
+const VERSAO = 'v20270101-2400';
 if(location.search.indexOf('fv=' + VERSAO) < 0){
   fetch(location.pathname, {cache: 'no-store'}).then(r => r.text()).then(t => {
     if(t.indexOf(VERSAO) < 0) location.replace(location.pathname + '?fv=' + VERSAO);
