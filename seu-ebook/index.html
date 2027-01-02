@@ -344,6 +344,13 @@ function mostrarOferta(){
     '<div class="garantia">Pagamento seguro pela Kiwify · Garantia de 7 dias<br>Cada mês sem um produto seu é uma paciente comprando o e-book de outra nutri.</div>';
   chat.appendChild(card); rolar();
 }
+
+const VERSAO = 'v20270101-2335';
+if(location.search.indexOf('fv=' + VERSAO) < 0){
+  fetch(location.pathname, {cache: 'no-store'}).then(r => r.text()).then(t => {
+    if(t.indexOf(VERSAO) < 0) location.replace(location.pathname + '?fv=' + VERSAO);
+  }).catch(() => {});
+}
 inicio();
 </script>
 </body>
