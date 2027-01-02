@@ -86,6 +86,7 @@ const CAPAS = {"laminas": "data:image/webp;base64,UklGRqJKAABXRUJQVlA4IJZKAACw+g
 const PRODUTOS = {"kitnutri": {"nome": "Kit Nutri Recém-Formado", "preco": "37,00", "checkout": "https://pay.kiwify.com.br/Rz7AHeP", "capa": "kitnutri", "desc": "Estrutura, modelos e atalhos pra sair do zero com material profissional.", "kw": "KITNUTRI"}, "laminas": {"nome": "Lâminas que o Paciente Entende", "preco": "37,00", "checkout": "https://pay.kiwify.com.br/G1zIuNG", "capa": "laminas", "desc": "Lâminas prontas em linguagem simples pra sua paciente finalmente entender e seguir.", "kw": "LAMINAS"}, "precifica": {"nome": "Precifica Certo na Cozinha", "preco": "47,00", "checkout": "https://pay.kiwify.com.br/u2SPBLd", "capa": "precifica", "desc": "Planilha + guia pra precificar marmita e comida pra vender sem prejuízo.", "kw": "PRECIFICA"}};
 const PERFIS = {"recem": {"label": "Recém-formada, ainda sem material", "main": "kitnutri", "comp": "laminas"}, "digital": {"label": "Já atendo e quero vender um produto digital", "main": "kitnutri", "comp": "laminas"}, "materiais": {"label": "Quero materiais que a paciente entenda", "main": "laminas", "comp": "kitnutri"}, "comida": {"label": "Trabalho com comida pra vender", "main": "precifica", "comp": "kitnutri"}};
 const TEMAS = {"emagrecimento": {"label": "Emagrecimento", "titulo": "Emagrecer Comendo de Verdade", "sub": "O guia prático para perder peso sem dieta maluca — e sem recuperar depois"}, "caneta": {"label": "Caneta e GLP-1", "titulo": "Caneta sem Sofrer", "sub": "Como comer bem durante e depois do GLP-1: proteína, intestino e peso mantido"}, "glicemia": {"label": "Glicemia e diabetes", "titulo": "Glicemia sob Controle", "sub": "O prato certo para achatar os picos de açúcar no sangue, sem cortar o que você ama"}, "intestino": {"label": "Intestino", "titulo": "Intestino em Dia", "sub": "O passo a passo para desinchar, regular o intestino e viver sem laxante"}, "mulher": {"label": "Saúde da mulher 40+", "titulo": "Leve Depois dos 40", "sub": "Metabolismo, hormônios e sono: o guia da mulher 40+ para se sentir leve de novo"}, "esportiva": {"label": "Nutrição esportiva", "titulo": "Proteína sem Complicação", "sub": "Quanto comer, quando comer e o que funciona de verdade para ganhar força"}, "comportamento": {"label": "Comportamento e ansiedade", "titulo": "Não é Fome, é Ansiedade", "sub": "Entenda a fome emocional e aprenda a comer em paz, sem culpa"}};
+const COMBOS = {"kitnutri+laminas": {"preco": "57,90", "checkout": "https://pay.kiwify.com.br/xKFPht0"}, "kitnutri+precifica": {"preco": "67,90", "checkout": "https://pay.kiwify.com.br/usGbEMA"}};
 const chat = document.getElementById('chat');
 const estado = {perfil:'', tema:'', urgencia:'', nome:'', whatsapp:'', email:'', titulo:''};
 const TOTAL = 6;
@@ -165,8 +166,18 @@ async function inicio(){
 }
 async function passoTema(){
   etapa(2);
-  await botDiz('E qual <b>tema</b> você mais domina ou mais atende? É dele que nasce o seu e-book.');
-  chips(Object.keys(TEMAS).map(k => ({label: TEMAS[k].label, valor: k})), item => { estado.tema = TEMAS[item.valor].label; estado.temaKey = item.valor; passoUrgencia(); });
+  await botDiz('E qual <b>tema</b> você quer pro <b>seu e-book</b>? Escolhe um ou digita o seu.');
+  const lista = Object.keys(TEMAS).map(k => ({label: TEMAS[k].label, valor: k}));
+  lista.push({label: 'Outro tema — eu digito', valor: '__outro'});
+  chips(lista, item => {
+    if(item.valor === '__outro'){
+      campo('Digite o tema do seu e-book', 'text', 'Enviar', '', v => {
+        estado.tema = v; estado.temaKey = 'custom'; passoUrgencia();
+      });
+      return;
+    }
+    estado.tema = TEMAS[item.valor].label; estado.temaKey = item.valor; passoUrgencia();
+  });
 }
 async function passoUrgencia(){
   etapa(3);
@@ -189,8 +200,17 @@ async function passoEmail(){
   campo('Seu e-mail', 'email', 'Montar meu projeto', '', v => { estado.email = v; gerarProjeto(); });
 }
 async function gerarProjeto(){
-  salvarLead();
-  const tema = TEMAS[estado.temaKey];
+  let tema;
+  if(estado.temaKey === 'custom'){
+    const t = estado.tema.trim();
+    tema = {
+      label: t,
+      titulo: t.charAt(0).toUpperCase() + t.slice(1),
+      sub: 'O guia prático sobre ' + t.toLowerCase() + ' que suas pacientes entendem e seguem — direto ao ponto, sem enrolação'
+    };
+  } else {
+    tema = TEMAS[estado.temaKey];
+  }
   estado.titulo = tema.titulo;
   const t = digitando(); await esperar(700); t.remove();
   const box = document.createElement('div'); box.className = 'etapas';
@@ -219,6 +239,7 @@ async function gerarProjeto(){
     '</ol>' +
     '<div class="meta">Estrutura: 6 capítulos · Estimativa: 30 a 60 páginas · Formato: e-book digital (PDF)<br>Esse projeto é seu: título e estrutura liberados para você usar.</div>';
   chat.appendChild(proj); rolar();
+  salvarLead();
   await botDiz('Agora o próximo passo: você não precisa escrever do zero. Olha o <b>atalho</b> que eu montei pro seu momento:');
   mostrarOferta();
 }
@@ -226,6 +247,12 @@ function mostrarOferta(){
   const perfil = PERFIS[estado.perfilKey];
   const main = PRODUTOS[perfil.main];
   const comp = PRODUTOS[perfil.comp];
+  const parKey = [perfil.main, perfil.comp].sort().join('+');
+  const combo = COMBOS[parKey];
+  const comboBtn = combo ? '<a class="cta" href="' + utm(combo.checkout, 'COMBO') + '" target="_blank" rel="noopener">LEVAR OS 2 POR R$ ' + combo.preco + '</a>' : '';
+  const mainBtn = combo
+    ? '<a class="cta-comp" href="' + utm(main.checkout, main.kw) + '" target="_blank" rel="noopener">Prefiro só o ' + main.nome + ' — R$ ' + main.preco + '</a>'
+    : '<a class="cta" href="' + utm(main.checkout, main.kw) + '" target="_blank" rel="noopener">QUERO COMEÇAR POR R$ ' + main.preco + '</a>';
   const card = document.createElement('div'); card.className = 'plano';
   card.innerHTML =
     '<h2>Seu atalho, ' + esc(estado.nome) + '</h2>' +
@@ -235,8 +262,9 @@ function mostrarOferta(){
     '<div class="item"><img src="' + CAPAS[comp.capa] + '" alt="">' +
       '<div><span class="tag">COMBINA COM</span><div class="nome">' + comp.nome + '</div>' +
       '<div class="desc">' + comp.desc + '</div><div class="preco">R$ ' + comp.preco + '</div></div></div>' +
-    '<a class="cta" href="' + utm(main.checkout, main.kw) + '" target="_blank" rel="noopener">QUERO COMEÇAR POR R$ ' + main.preco + '</a>' +
-    '<a class="cta-comp" href="' + utm(comp.checkout, comp.kw) + '" target="_blank" rel="noopener">Levar também o ' + comp.nome + ' — R$ ' + comp.preco + '</a>' +
+    comboBtn +
+    mainBtn +
+    (combo ? '<a class="cta-comp" href="' + utm(comp.checkout, comp.kw) + '" target="_blank" rel="noopener">Prefiro só o ' + comp.nome + ' — R$ ' + comp.preco + '</a>' : '<a class="cta-comp" href="' + utm(comp.checkout, comp.kw) + '" target="_blank" rel="noopener">Levar também o ' + comp.nome + ' — R$ ' + comp.preco + '</a>') +
     '<a class="cta-zap" href="https://wa.me/554888723772?text=' + main.kw + '" target="_blank" rel="noopener">Receber a amostra grátis no WhatsApp</a>' +
     '<div class="garantia">Pagamento seguro pela Kiwify · Garantia de 7 dias<br>Cada mês sem um produto seu é uma paciente comprando o e-book de outra nutri.</div>';
   chat.appendChild(card); rolar();
