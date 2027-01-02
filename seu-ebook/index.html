@@ -260,6 +260,36 @@ function temaInteligente(bruto){
   if(tem('celíaca', 'celiaca', 'glúten', 'gluten')) return {label: 'a vida sem glúten', titulo: 'Sem Glúten sem Sofrer', sub: 'O guia prático para suas pacientes viverem sem glúten com sabor e segurança'};
   return null;
 }
+
+const CAPS_POR_TITULO = {
+'Escala de Bristol sem Mistério': ['O que as fezes contam: os 7 tipos da Escala de Bristol, um por um','Tipo 1 e 2: o intestino preso — causas que quase ninguém investiga','Tipo 5, 6 e 7: quando solta demais — e o que isso sinaliza','Fibra, água e gordura: os três ajustes que mudam o tipo','Rotina do banheiro: horário, postura e o banquinho','Sinais de alerta: quando o sintoma pede encaminhamento'],
+'SOP sem Cortar Carboidrato': ['SOP por dentro: insulina, androgênio e o ciclo bagunçado','O prato que segura a insulina: proteína, fibra e ordem de comer','Carboidrato sem vilão: quanto, qual e com o quê','Café da manhã da SOP: o começo que regula o dia','Peso, fome e vontade de doce: o manejo comportamental','Plano de 7 dias + como acompanhar a evolução'],
+'Comer com Lipedema': ['Lipedema não é obesidade: o que acontece no tecido','O prato anti-inflamatório na prática brasileira','Proteína e saciedade: comer bem sem dieta restritiva','Sal, inchaço e retenção: o que realmente influencia','Movimento, drenagem e a rotina que a paciente mantém','Plano de 7 dias + próximos passos realistas'],
+'Glicemia sem Pico': ['Glicemia por dentro: o pico, a curva e a insulina','A ordem de comer que achata a curva: salada, proteína, carboidrato','Carboidrato contado no prato brasileiro: arroz, feijão e pão','O café da manhã que não dispara a glicose','Doces e sobremesas: como encaixar sem pico','Plano de 7 dias + leitura do exame com a paciente'],
+'Comer Bem com a Caneta': ['A caneta por dentro: o que o GLP-1 muda no apetite e no estômago','Proteína primeiro: a regra que protege o músculo','Náusea, refluxo e intestino: o manejo pelo prato','Pouca fome, pouca comida: como não desnutrir','O platô e a manutenção: comer para não recuperar','Plano de 7 dias + a vida depois da caneta'],
+'Menopausa sem Sofrer': ['Menopausa por dentro: estrogênio, sono, barriga e humor','O prato da noite: o que ajuda (e o que atrapalha) o sono','Proteína e cálcio: músculo e osso depois dos 50','A barriga da menopausa: insulina e distribuição de gordura','Fogachos e alimentação: gatilhos e alívios','Plano de 7 dias + rotina noturna completa'],
+'Sono da Menopausa': ['Menopausa por dentro: estrogênio, sono, barriga e humor','O prato da noite: o que ajuda (e o que atrapalha) o sono','Proteína e cálcio: músculo e osso depois dos 50','A barriga da menopausa: insulina e distribuição de gordura','Fogachos e alimentação: gatilhos e alívios','Plano de 7 dias + rotina noturna completa'],
+'TPM sem Perder o Controle': ['O ciclo por dentro: as fases e onde a TPM mora','Magnésio, cálcio e B6: os nutrientes da fase lútea','A vontade de doce na TPM: manejo sem culpa e sem descontrole','Inchaço e retenção: sal, água e o que funciona','Sono e humor: a base que segura a semana difícil','Plano da fase lútea: os 7 dias antes de menstruar'],
+'Ferro no Prato': ['Ferro por dentro: ferritina, hemoglobina e o cansaço que não passa','Ferro heme e não-heme: onde cada um está no prato brasileiro','Vitamina C junto, café longe: os combinados que mandam na absorção','O cardápio da semana com ferro de verdade','Quando a comida não basta: sinais para investigar','Plano de 7 dias + como acompanhar o exame'],
+'Colesterol sem Mistério': ['Colesterol por dentro: LDL, HDL e o que o exame realmente diz','Gordura que ajuda x gordura que atrapalha: o mapa do prato','Aveia e fibras solúveis: a estratégia diária','Ovos, carne e queijo: quanto cabe, sem mito','Triglicerídeos: o açúcar e o álcool escondidos','Plano de 7 dias + leitura do exame com a paciente'],
+'Pressão Alta sem Cortar o Sabor': ['Pressão por dentro: o sal é só parte da história','Sódio escondido: onde ele mora nos alimentos do dia a dia','Potássio, magnésio e cálcio: os minerais que equilibram','Sal de ervas e tempero de verdade: sabor sem sódio','Ultraprocessados: a troca prática no mercado','Plano de 7 dias + acompanhamento da pressão em casa'],
+'Fígado Leve na Prática': ['Esteatose por dentro: como a gordura se instala no fígado','Açúcar e frutose: os motores silenciosos','O prato que desinflama: proteína, fibra e gordura boa','Álcool, refrigerante e suco: as trocas que pesam','Peso e circunferência: as metas que importam','Plano de 7 dias + leitura dos exames do fígado'],
+'Nutrição no TEA sem Guerra na Mesa': ['TEA e alimentação: seletividade, sensorialidade e rotina','O repertório restrito: ampliar sem forçar e sem trauma','Textura, cor e temperatura: a escada da exposição gradual','Intestino da criança com TEA: constipação e desconforto','A mesa em família: rotina visual e previsibilidade','Plano de 7 dias + registro de evolução para a família'],
+'Seletividade Alimentar sem Pressão': ['Seletividade por dentro: nojo, textura e memória alimentar','A escada da exposição: do olhar ao prato, sem pressão','Pontes de sabor: do alimento aceito ao novo','O prato da família sem cardápio separado','Erros que travam: forçar, esconder e negociar','Plano de 7 dias de exposição gradual'],
+'Introdução Alimentar sem Medo': ['O começo certo: sinais de prontidão e os 6 meses','BLW, tradicional ou misto: o que a ciência sustenta','Texturas mês a mês: do amassado ao pedaço seguro','Ferro e os nutrientes críticos do primeiro ano','Alergênicos: a janela de introdução sem medo','Cardápio da primeira semana + lista de compras'],
+'Comer Bem na Gestação': ['Trimestre a trimestre: o que muda no prato','Ácido fólico, ferro e iodo: os críticos da gestação','Náusea e azia: o manejo alimentar que alivia','Ganho de peso saudável: nem por dois, nem de menos','Os proibidos de verdade (e os mitos)','Plano de 7 dias para cada trimestre'],
+'Proteína Depois dos 60': ['Sarcopenia por dentro: o músculo que some em silêncio','A conta da proteína depois dos 60: quanto e quando','Café da manhã forte: a refeição que mais falha','Mastigação e apetite: comer bem com as limitações reais','Vitamina D, B12 e cálcio: os acompanhamentos','Plano de 7 dias + força no prato'],
+'Comer para Treinar': ['O combustível do treino: carboidrato sem medo','Proteína e hipertrofia: quanto, qual e em que horário','Pré e pós-treino no prato brasileiro','Hidratação e eletrólitos: além do "beba água"','Suplemento: o que vale e o que é dinheiro jogado fora','Plano de 7 dias de treino e descanso'],
+'Rins sem Nova Crise': ['Pedra nos rins por dentro: oxalato, cálcio e citrato','Água contada: a meta diária que previne a crise','Oxalato no prato brasileiro: os alimentos que contam','Sal e proteína animal: os aceleradores da pedra','O paradoxo do cálcio: por que ele protege','Plano de 7 dias + controle pela urina de 24 horas'],
+'Gastrite sem Arder': ['Gastrite e refluxo por dentro: o ácido e a barreira','Os gatilhos do prato: café, gordura, cítricos e volume','O prato macio: textura, fracionamento e mastigação','A última refeição do dia: o horário que muda a noite','O que alivia de verdade (e os chás da moda)','Plano de 7 dias sem arder'],
+'Comer com Endometriose': ['Endometriose por dentro: inflamação e estrogênio','O prato anti-inflamatório aplicado ao ciclo','Intestino e endometriose: a conexão que muda o manejo','Gorduras, ômega-3 e os alimentos aliados','Dor e alimentação: o diário que revela gatilhos','Plano de 7 dias + acompanhamento'],
+'Bariátrica por Etapas': ['Antes da cirurgia: a preparação que facilita tudo','Fase líquida e pastosa: o que cabe em cada etapa','A proteína pós-bariátrica: bater a meta sem sofrer','Dumping: como evitar a síndrome que assusta','Vitaminas para sempre: a suplementação da nova vida','Plano por etapa + sinais de alerta'],
+'Intestino que Funciona': ['Intestino preso por dentro: trânsito, fibra e água','Fibra que funciona: tipos, doses e progressão','Água e gordura: os lubrificantes do bolo fecal','O prato que desincha: fermentação sob controle','Rotina e movimento: o intestino tem horário','Plano de 7 dias para regular de verdade'],
+'Sem Glúten sem Sofrer': ['Vida sem glúten por dentro: doença celíaca e sensibilidade','Contaminação cruzada: a cozinha segura de verdade','Farinhas e trocas: pão, bolo e massa sem glúten','Rótulo sem erro: onde o glúten se esconde','Comer fora sem medo: o roteiro prático','Plano de 7 dias + lista de compras segura'],
+'Emagrecimento que Dura': ['Por que a dieta falha: o cérebro antes do prato','Prontidão para mudança: a escada da sua paciente','O prato do emagrecimento: saciedade sem passar fome','Compulsão e fim de semana: o manejo comportamental','O platô: o que fazer quando a balança para','Plano de 7 dias + manutenção sem efeito sanfona'],
+'Comida sem Culpa': ['Comida e emoção: o circuito da compulsão','Fome ou vontade? O teste que muda o jogo','O prato que acalma: triptofano, magnésio e rotina','Belisco noturno: o plano para a hora crítica','Sono, cafeína e ansiedade: os bastidores','Plano de 7 dias + diário de gatilhos'],
+'Primeiros Pacientes': ['A primeira conversa: scripts de abordagem ética','A bio e o perfil que convertem visita em paciente','Conteúdo que atrai: os temas que o paciente procura','Da conversa à consulta: o roteiro sem pressão','Objeções de preço: respostas prontas e elegantes','Plano de captação de 7 dias']
+};
 async function gerarProjeto(){
   let tema;
   if(estado.temaKey === 'custom'){
@@ -294,12 +324,14 @@ async function gerarProjeto(){
     '<div class="subt">' + tema.sub + '</div>' +
     '<div class="por">por ' + esc(estado.nome) + '</div>' +
     '<ol>' +
-      '<li>A dor real da sua paciente com ' + tema.label.toLowerCase() + '</li>' +
-      '<li>O método, em linguagem que ela entende</li>' +
-      '<li>O prato na prática: montagem e trocas</li>' +
-      '<li>Cardápios e listas prontas</li>' +
-      '<li>Os erros que travam o resultado</li>' +
-      '<li>Plano de 7 dias + próximos passos</li>' +
+      (CAPS_POR_TITULO[tema.titulo] || [
+        'A dor real: o que ' + tema.label + ' causa no dia a dia da sua paciente',
+        'A base da ciência: o que realmente funciona — e o que é mito',
+        'O prato na prática: montagem, trocas e exemplos reais',
+        'Cardápios e listas prontas para a semana toda',
+        'Os erros que travam o resultado (e o que fazer no lugar)',
+        'Plano de 7 dias + próximos passos'
+      ]).map(function(c){ return '<li>' + c + '</li>'; }).join('') +
     '</ol>' +
     '<div class="meta">Estrutura: 6 capítulos · Estimativa: 30 a 60 páginas · Formato: e-book digital (PDF)<br>Esse é o projeto. O e-book completo, escrito capítulo por capítulo, a gente cria pra você.</div>';
   chat.appendChild(proj); rolar();
@@ -360,7 +392,7 @@ function mostrarOferta(){
   chat.appendChild(card); rolar();
 }
 
-const VERSAO = 'v20270101-2345';
+const VERSAO = 'v20270101-2355';
 if(location.search.indexOf('fv=' + VERSAO) < 0){
   fetch(location.pathname, {cache: 'no-store'}).then(r => r.text()).then(t => {
     if(t.indexOf(VERSAO) < 0) location.replace(location.pathname + '?fv=' + VERSAO);

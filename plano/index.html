@@ -351,7 +351,7 @@ async function montarPlano(){
   await botDiz('Depois do pagamento, seu plano entra na fila de montagem com a sua anamnese que ficou salva aqui. Qualquer dúvida, chama no botão da amostra.', 900);
 }
 
-const VERSAO = 'v20270101-2345';
+const VERSAO = 'v20270101-2355';
 if(location.search.indexOf('fv=' + VERSAO) < 0){
   fetch(location.pathname, {cache: 'no-store'}).then(r => r.text()).then(t => {
     if(t.indexOf(VERSAO) < 0) location.replace(location.pathname + '?fv=' + VERSAO);
