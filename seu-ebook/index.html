@@ -340,11 +340,11 @@ async function gerarProjeto(){
   passoExtraCapa();
 }
 async function passoExtraCapa(){
-  await botDiz('Quer uma <b>capa profissional com o seu nome</b> como autora? A versão base vem com a capa padrão. A capa personalizada sai por <b>+ R$ ' + EXTRAS.capa + '</b>.');
+  await botDiz('Quer uma <b>capa profissional com o seu nome</b> na capa? A versão base vem com a capa padrão. A capa personalizada sai por <b>+ R$ ' + EXTRAS.capa + '</b>.');
   chips([{label: 'Sim, quero a capa com meu nome'}, {label: 'Não, a capa padrão está ótimo'}], item => { estado.capa = item.label.indexOf('Sim') === 0 ? 'Sim' : 'Não'; passoExtraKdp(); });
 }
 async function passoExtraKdp(){
-  await botDiz('E quer a versão <b>diagramada pra Amazon (KDP)</b>, pronta pra publicar e vender por lá também? Sai por <b>+ R$ ' + EXTRAS.kdp + '</b>.');
+  await botDiz('E quer a versão <b>diagramada pra Amazon (KDP)</b>, pronta pra publicar e vender por lá também? Sai por <b>+ R$ ' + EXTRAS.kdp + '</b> — e já vai com a orientação de como declarar o conteúdo de IA que a Amazon exige.');
   chips([{label: 'Sim, quero a versão Amazon'}, {label: 'Não, só o PDF normal'}], item => { estado.kdp = item.label.indexOf('Sim') === 0 ? 'Sim' : 'Não'; passoMateriais(); });
 }
 async function passoMateriais(){
@@ -373,7 +373,7 @@ function mostrarOferta(){
   const card = document.createElement('div'); card.className = 'plano';
   card.innerHTML =
     '<h2>Seu e-book criado pra você, ' + esc(estado.nome) + '</h2>' +
-    '<p class="legal">O livro completo do projeto: <b>' + esc(estado.titulo) + '</b> — escrito <b>para as suas pacientes</b>, com <b>o seu nome como autora</b>. É um produto seu: pra <b>vender na internet</b> ou <b>entregar pras pacientes</b>.</p>' +
+    '<p class="legal">O livro completo do projeto: <b>' + esc(estado.titulo) + '</b> — escrito <b>para as suas pacientes</b>, com <b>o seu nome na capa</b>. É um produto seu: pra <b>vender na internet</b> ou <b>entregar pras pacientes</b>.</p>' +
     '<ul class="recebe">' +
       '<li><b>E-book completo escrito</b> — os 6 capítulos do projeto, de 30 a 60 páginas</li>' +
       '<li><b>Capa padrão</b> da Referência Saudável (a capa com seu nome é um extra)</li>' +
@@ -385,11 +385,11 @@ function mostrarOferta(){
     extrasResumo() +
     '<div class="adic-s">Na tela de pagamento, tudo que você escolheu (capa, Amazon e os materiais) aparece como oferta pra aceitar com um toque — <b>cai tudo numa compra só</b>.</div>' +
     '<a class="cta-zap" href="https://wa.me/554888723772?text=' + main.kw + '" target="_blank" rel="noopener">Receber a amostra grátis no WhatsApp</a>' +
-    '<div class="garantia">Pagamento seguro pela Kiwify · Garantia de 7 dias<br>Cada mês sem um produto seu é uma paciente comprando o e-book de outra nutri.</div>';
+    '<div class="garantia">Pagamento seguro pela Kiwify · Garantia incondicional de 7 dias<br>Suporte de verdade, com gente: WhatsApp (48) 98872-3772<br>Cada mês sem um produto seu é uma paciente comprando o e-book de outra nutri.</div>';
   chat.appendChild(card); rolar();
 }
 
-const VERSAO = 'v20270101-2400';
+const VERSAO = 'v20270102-0005';
 if(location.search.indexOf('fv=' + VERSAO) < 0){
   fetch(location.pathname, {cache: 'no-store'}).then(r => r.text()).then(t => {
     if(t.indexOf(VERSAO) < 0) location.replace(location.pathname + '?fv=' + VERSAO);
